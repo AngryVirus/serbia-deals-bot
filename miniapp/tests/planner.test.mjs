@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ingredients,defaults,recipeById} from '../recipes.js';
-import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement} from '../planner.js';
+import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement,demands} from '../planner.js';
 import {classify,catalogRows} from '../catalog.mjs';
 const today='2026-12-02';
 const offers=Object.keys(ingredients).map((k,i)=>({id:String(i),ingredient:k,amount:k==='egg'?10:1000,source:'lidl',format:'Lidl',regular:10000,date:today,name:k}));
 const catalog={offers};
+test('family portions buy the sum of rounded quantities shown in each recipe',()=>{
+ const p={...defaults,adults:1,children:1};
+ const plan=[{day:0,meal:'breakfast',recipe:'eggs-tomato'},{day:1,meal:'breakfast',recipe:'eggs-tomato'}];
+ assert.equal(demands(plan,p).egg,8);
+});
 test('shopping aggregates quantities, subtracts pantry once and buys whole packs',()=>{
  const quote=createPricer(catalog,{...defaults,pantry:{rice:300}},today)({rice:1400});
  assert.equal(quote.lines[0].packs,2);assert.equal(quote.lines[0].leftover,900);assert.equal(quote.total,20000);

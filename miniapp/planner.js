@@ -26,7 +26,7 @@ export function allowed(r,p){
 export const portions=p=>p.adults+p.children*0.65;
 export function demands(plan,p){
  const totals={};
- for(const slot of plan){const r=recipeById[slot.recipe];if(!r)continue;for(const [k,v] of Object.entries(r.items))totals[k]=(totals[k]||0)+v*portions(p);}
+ for(const slot of plan){const r=recipeById[slot.recipe];if(!r)continue;for(const [k,v] of Object.entries(r.items))totals[k]=(totals[k]||0)+Math.ceil(v*portions(p));}
  return Object.fromEntries(Object.entries(totals).map(([k,v])=>[k,Math.ceil(v)]));
 }
 export function createPricer(catalog,p,today=day()){
@@ -72,7 +72,7 @@ export function generatePlan(profile,catalog,seed=0,today=day()){
    const candidates=pool.filter(r=>r.meal===(meal==='breakfast'?'breakfast':'main'));
    let choice=null;
    for(const r of candidates){
-    const next={...totals};for(const [k,v] of Object.entries(r.items))next[k]=(next[k]||0)+v*portions(p);
+    const next={...totals};for(const [k,v] of Object.entries(r.items))next[k]=(next[k]||0)+Math.ceil(v*portions(p));
     const quote=pricer(Object.fromEntries(Object.entries(next).map(([k,v])=>[k,Math.ceil(v)])));
     const hash=[...r.id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,(seed+1)*17+attempt*239+d*97+meal.length);
     const repeat=(uses[r.id]||0)*(attempt<3?25000:9000);
