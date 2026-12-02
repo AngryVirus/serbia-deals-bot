@@ -9,7 +9,7 @@ export const pantryCategories = [
   {id:'basics',name:'Для готовки',keys:['oil','salt']},
 ];
 
-const aliases={oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
+const aliases={oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб pečurke gljive',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
 const serbianCyr=Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c,i)=>[c,['a','b','v','g','d','dj','e','z','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','c','u','f','h','c','c','dz','s'][i]]));
 const searchNorm=text=>String(text).toLowerCase().replace(/ё/g,'е').replace(/đ/g,'dj').normalize('NFD').replace(/\p{M}/gu,'').trim();
 const translit=text=>searchNorm(text).replace(/[абвгдђежзијклљмнњопрстћуфхцчџш]/g,c=>serbianCyr[c]);

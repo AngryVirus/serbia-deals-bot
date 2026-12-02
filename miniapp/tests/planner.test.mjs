@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ingredients,defaults,recipeById,recipes,cookingMethods} from '../recipes.js';
-import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement,demands} from '../planner.js';
+import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement,replaceWith,demands} from '../planner.js';
 import {classify,catalogRows} from '../catalog.mjs';
 const today='2026-12-02';
 const offers=Object.keys(ingredients).map((k,i)=>({id:String(i),ingredient:k,amount:k==='egg'?10:1000,source:'lidl',format:'Lidl',regular:10000,date:today,name:k}));
@@ -98,4 +98,20 @@ test('new vegan breakfasts support raw, baked and stewed full-week plans',()=>{
   const next=replacement(plan,0,p,catalog,today);
   assert(next,method);assert(allowed(recipeById[next[0].recipe],p));
  }
+});
+
+
+test('disliked foods stay excluded from generated menus and chosen replacements',()=>{
+ const p=normalizeProfile({...defaults,excluded:['mushroom','onion','unknown','mushroom']});
+ assert.deepEqual(p.excluded,['mushroom','onion']);
+ const plan=generatePlan(p,catalog,0,today);
+ for(const slot of plan)assert(Object.keys(recipeById[slot.recipe].items).every(k=>!p.excluded.includes(k)));
+ const lunch=plan.findIndex(s=>s.meal==='lunch');
+ const blocked=recipes.find(r=>r.meal==='main'&&r.items.mushroom);
+ assert.equal(replaceWith(plan,lunch,blocked.id,p),null);
+ const good=recipes.find(r=>r.meal==='main'&&allowed(r,p)&&r.id!==plan[lunch].recipe);
+ const next=replaceWith(plan,lunch,good.id,p);
+ assert.equal(next[lunch].recipe,good.id);assert.equal(plan[lunch].recipe===good.id,false);
+ assert.equal(replaceWith(plan,0,good.id,p),null,'main cannot replace breakfast');
+ assert.equal(replaceWith(plan,-1,good.id,p),null);
 });

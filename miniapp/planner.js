@@ -12,6 +12,7 @@ export function normalizeProfile(input={}){
  p.adults=int(p.adults,1,6,2);p.children=int(p.children,0,6,0);p.days=int(p.days,1,7,7);p.budget=int(p.budget,500,100000,7000);p.maxMinutes=int(p.maxMinutes,15,60,45);
  p.diet=['any','vegetarian','vegan'].includes(p.diet)?p.diet:'any';
  p.allergens=Array.isArray(p.allergens)?p.allergens.filter(x=>['gluten','milk','egg','nuts','soy','fish'].includes(x)):[];
+ p.excluded=Array.isArray(p.excluded)?[...new Set(p.excluded.filter(k=>Object.hasOwn(ingredients,k)))]:[];
  p.stores=Array.isArray(p.stores)?p.stores.filter(x=>['lidl','maxi','gomex','aman','metro','matijevic'].includes(x)):defaults.stores;
  p.meals=Array.isArray(p.meals)?['breakfast','lunch','dinner'].filter(x=>p.meals.includes(x)):defaults.meals;
  p.methods=Array.isArray(p.methods)?Object.keys(cookingMethods).filter(k=>p.methods.includes(k)):Object.keys(cookingMethods);
@@ -21,7 +22,7 @@ export function normalizeProfile(input={}){
 }
 export function allowed(r,p){
  return r.methods.every(m=>(p.methods||defaults.methods).includes(m))&&r.minutes<=p.maxMinutes&&Object.keys(r.items).every(k=>{
-  const i=ingredients[k];return !i.allergens?.some(a=>p.allergens.includes(a))&&(p.diet==='any'||!i.animal)&&(p.diet!=='vegan'||(!i.vegetarian&&!i.allergens?.some(a=>['milk','egg'].includes(a))));
+  const i=ingredients[k];return !(p.excluded||[]).includes(k)&&!i.allergens?.some(a=>p.allergens.includes(a))&&(p.diet==='any'||!i.animal)&&(p.diet!=='vegan'||(!i.vegetarian&&!i.allergens?.some(a=>['milk','egg'].includes(a))));
  });
 }
 export const portions=p=>p.adults+p.children*0.65;
@@ -100,5 +101,10 @@ export function replacement(plan,index,profile,catalog,today=day()){
  const candidates=recipes.filter(r=>r.id!==slot.recipe&&r.meal===(slot.meal==='breakfast'?'breakfast':'main')&&allowed(r,p));
  const ranked=candidates.map(r=>{const next=plan.map((s,i)=>i===index?{...s,recipe:r.id}:s),q=pricePlan(next,p,catalog,today);return {next,score:q.missing*1e9+Math.max(0,q.total-p.budget*100)*100+q.total+plan.filter(s=>s.recipe===r.id).length*30000};}).sort((a,b)=>a.score-b.score);
  return ranked[0]?.next||null;
+}
+export function replaceWith(plan,index,recipeId,profile){
+ const p=normalizeProfile(profile),slot=plan[index],r=recipeById[recipeId];
+ if(!slot||!r||!allowed(r,p)||r.meal!==(slot.meal==='breakfast'?'breakfast':'main'))return null;
+ return plan.map((s,i)=>i===index?{...s,recipe:recipeId}:s);
 }
 export function shoppingText(quote){return quote.lines.filter(l=>l.need>0).map(l=>`${ingredients[l.key].name}: ${l.need} ${ingredients[l.key].unit}${l.offer?` — ${l.packs} уп. × ${l.offer.name} · ${l.offer.format} · ${money(l.cost)}`:' — цену уточнить'}`).join('\n');}
