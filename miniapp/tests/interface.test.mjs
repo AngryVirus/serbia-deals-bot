@@ -9,6 +9,9 @@ test('user can configure, generate, replace, inspect and check off shopping item
  const w=dom.window;
  for(const name of ['window','document','location','localStorage'])globalThis[name]=name==='window'?w:w[name];
  w.scrollTo=()=>{};
+ let reducedMotion=false,animations=0;
+ w.matchMedia=()=>({matches:reducedMotion});
+ w.HTMLElement.prototype.animate=function(){animations++;return {cancel(){}};};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
  const catalog=JSON.parse(await fs.readFile(new URL('../data/catalog.json',import.meta.url),'utf8'));
@@ -17,10 +20,18 @@ test('user can configure, generate, replace, inspect and check off shopping item
  const click=selector=>{const el=w.document.querySelector(selector);assert(el,selector);el.click();};
  const settle=()=>new Promise(r=>setTimeout(r,150));
  assert.match(w.document.querySelector('h1').textContent,/Что приготовить/);
- click('[data-action="next"]');assert.match(w.document.querySelector('h2').textContent,/питаться/);
+ assert.equal(w.document.querySelectorAll('a[href*="t.me"]').length,0);
+ click('[data-route="setup"]');await settle();
+ click('[data-action="next"]');assert.match(w.document.querySelector('#step-content h2').textContent,/питаться/);
+ assert.equal(w.document.activeElement,w.document.querySelector('#step-content h2'));
+ w.document.querySelector('[data-key="allergens"][data-value="milk"]').focus();
  click('[data-key="allergens"][data-value="milk"]');
+ assert.equal(w.document.activeElement.dataset.value,'milk');
+ assert.equal(w.document.activeElement.getAttribute('aria-pressed'),'true');
+ const beforeReduced=animations;reducedMotion=true;
  click('[data-action="next"]');
- assert.match(w.document.querySelector('h2').textContent,/Как будем готовить/);
+ assert.match(w.document.querySelector('#step-content h2').textContent,/Как будем готовить/);
+ assert.equal(animations,beforeReduced,'reduced motion skips view animations');reducedMotion=false;
  assert.equal(w.document.querySelectorAll('[data-key="methods"]').length,5);
  click('[data-key="methods"][data-value="bake"]');
  click('[data-action="next"]');
@@ -54,6 +65,7 @@ test('user can configure, generate, replace, inspect and check off shopping item
  assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.apple,undefined);
  click('[data-category="all"]');
  click('[data-action="generate"]');await settle();
+ assert.equal(w.document.querySelector('#main').hasAttribute('aria-busy'),false);
  assert.equal(w.location.hash,'#plan');assert.equal(w.document.querySelectorAll('.meal-card').length,3);
  const first=w.document.querySelector('[data-recipe]').dataset.recipe;
  click('[data-replace="0"]');assert.notEqual(w.document.querySelector('[data-recipe]').dataset.recipe,first);
@@ -61,11 +73,14 @@ test('user can configure, generate, replace, inspect and check off shopping item
  click('.close-dialog');
  click('[data-route="shopping"]');await settle();
  assert(w.document.querySelectorAll('.shopping-row').length>0);
+ assert.equal(w.document.querySelectorAll('a[href*="t.me"]').length,0,'shopping stays in the app');
+ assert(w.document.querySelector('[lang="sr-Latn"]'));
  click('[data-check]');assert.equal(w.document.querySelectorAll('.shopping-row.done').length,1);
  const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1000);assert.equal(saved.plan.length,21);assert(!saved.profile.methods.includes('bake'));assert(saved.plan.every(s=>!['chicken-potato','potato-cheese','baked-oats'].includes(s.recipe)));assert.equal(saved.checked.length,1);
  click('#about');assert.match(w.document.querySelector('#dialog-content').textContent,/снимок/);
  click('[data-action="delete"]');click('[data-action="confirm-delete"]');await settle();assert.equal(w.localStorage.getItem('dobar-plan-v1'),null);
  // Explicit skip works with no pantry entries.
+ click('[data-route="setup"]');await settle();
  click('[data-step="4"]');click('[data-action="skip-pantry"]');await settle();
  assert.equal(w.location.hash,'#plan');assert.equal(w.document.querySelectorAll('.meal-card').length,3);
  assert.deepEqual(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry,{});
