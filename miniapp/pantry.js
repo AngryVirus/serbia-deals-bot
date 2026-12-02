@@ -9,6 +9,17 @@ export const pantryCategories = [
   {id:'basics',name:'Для готовки',keys:['oil','salt']},
 ];
 
+const aliases={oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
+const serbianCyr=Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c,i)=>[c,['a','b','v','g','d','dj','e','z','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','c','u','f','h','c','c','dz','s'][i]]));
+const searchNorm=text=>String(text).toLowerCase().replace(/ё/g,'е').replace(/đ/g,'dj').normalize('NFD').replace(/\p{M}/gu,'').trim();
+const translit=text=>searchNorm(text).replace(/[абвгдђежзијклљмнњопрстћуфхцчџш]/g,c=>serbianCyr[c]);
+export function matchesProduct(key,query){
+ const item=ingredients[key];if(!item)return false;
+ const haystack=searchNorm(`${item.name} ${item.sr} ${aliases[key]||''}`);
+ const latin=translit(haystack);
+ return searchNorm(query).split(/\s+/).filter(Boolean).every(word=>haystack.includes(word)||latin.includes(translit(word)));
+}
+
 export function unitsFor(key) {
   const base=ingredients[key].unit;
   return base==='г'?[['г',1],['кг',1000]]:base==='мл'?[['мл',1],['л',1000]]:[['шт.',1]];
@@ -37,9 +48,9 @@ export function pantryLabel(key,total,stored) {
 // Small, consistent vector product illustrations; decorative beside product names.
 export function productArt(key) {
   const shapes={
-    oats:'<path d="M22 19h36l5 42H17Z" fill="#e6be84"/><path d="M24 25h32v29H24Z" fill="#fff3d7"/><path d="M40 29v21m0-12-8-5m8 12 8-5" stroke="#aa7b35" stroke-width="3"/>',
+    oats:'<path d="M22 19h36l5 42H17Z" fill="#e6be84"/><path d="M24 25h32v29H24Z" fill="#fff3d7"/><path d="M40 29v22" stroke="#aa7b35" stroke-width="1.5"/><g fill="#bc9657"><ellipse cx="36" cy="33" rx="3" ry="5" transform="rotate(-35 36 33)"/><ellipse cx="44" cy="38" rx="3" ry="5" transform="rotate(35 44 38)"/><ellipse cx="36" cy="44" rx="3" ry="5" transform="rotate(-35 36 44)"/></g>',
     rice:'<path d="M22 18h36l6 44H16Z" fill="#e0c9a0"/><rect x="24" y="29" width="32" height="24" rx="7" fill="#fff9eb"/><g fill="#bba57e"><ellipse cx="33" cy="38" rx="2" ry="5" transform="rotate(30 33 38)"/><ellipse cx="45" cy="43" rx="2" ry="5" transform="rotate(-35 45 43)"/><ellipse cx="35" cy="47" rx="2" ry="4"/></g>',
-    pasta:'<rect x="19" y="17" width="42" height="47" rx="7" fill="#df9e4e"/><rect x="24" y="27" width="32" height="28" rx="5" fill="#fff1c9"/><path d="m30 34 8 6-8 6m14-13 8 6-8 7" fill="none" stroke="#d99836" stroke-width="5"/>',
+    pasta:'<rect x="19" y="17" width="42" height="47" rx="7" fill="#df9e4e"/><rect x="24" y="27" width="32" height="28" rx="5" fill="#fff1c9"/><g fill="#e7b85e" stroke="#c38e36" stroke-width="1.2"><rect x="28" y="32" width="6" height="17" rx="2" transform="rotate(-28 31 40)"/><rect x="40" y="34" width="6" height="17" rx="2" transform="rotate(28 43 42)"/><rect x="46" y="29" width="6" height="13" rx="2" transform="rotate(-20 49 35)"/></g>',
     bread:'<path d="M15 47C7 25 35 13 59 23c17 7 14 35-2 38H26c-9-1-12-6-11-14" fill="#d99d59"/><path d="m29 27-5 12m20-16-5 14m19-10-5 13" stroke="#f9dab0" stroke-width="5" stroke-linecap="round"/>',
     lentils:'<path d="M20 20h40l4 42H16Z" fill="#c78159"/><rect x="23" y="28" width="34" height="26" rx="7" fill="#f9e4c8"/><g fill="#a97745"><ellipse cx="31" cy="36" rx="4" ry="3"/><ellipse cx="45" cy="36" rx="4" ry="3"/><ellipse cx="38" cy="45" rx="4" ry="3"/><ellipse cx="50" cy="46" rx="3" ry="3"/></g>',
     potato:'<ellipse cx="32" cy="43" rx="20" ry="16" transform="rotate(-30 32 43)" fill="#cfaa72"/><ellipse cx="54" cy="45" rx="15" ry="20" transform="rotate(25 54 45)" fill="#e5c695"/><g fill="#a98453"><circle cx="25" cy="39" r="2"/><circle cx="37" cy="48" r="2"/><circle cx="54" cy="39" r="2"/><circle cx="59" cy="52" r="2"/></g>',
@@ -59,5 +70,29 @@ export function productArt(key) {
     oil:'<path d="M33 12h15v17l10 9v28H23V38l10-9Z" fill="#d9b45c"/><path d="M30 42h21v15H30Z" fill="#f8edc9"/><path d="M31 11h19v9H31Z" fill="#7e9157"/><path d="M41 44c-12 13 12 13 0 0" fill="#a0a45b"/>',
     salt:'<path d="M27 23h26l7 43H20Z" fill="#e1e7eb"/><rect x="25" y="16" width="30" height="12" rx="5" fill="#91a1b2"/><path d="M28 40h24v17H28Z" fill="#fff"/><g fill="#637b92"><circle cx="33" cy="21" r="1.5"/><circle cx="40" cy="21" r="1.5"/><circle cx="47" cy="21" r="1.5"/></g>',
   };
-  return `<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="69" rx="25" ry="4" fill="#202b4309"/>${shapes[key]||shapes.rice}</svg>`;
+  const accents={
+    oats:'<path d="M25 22h30M24 58h32" stroke="#ca9e62" stroke-width="1.5"/>',
+    rice:'<ellipse cx="48" cy="36" rx="1.8" ry="4" fill="#bba57e"/><ellipse cx="41" cy="49" rx="1.8" ry="3" fill="#bba57e"/>',
+    pasta:'<path d="M23 21h34M23 60h34" stroke="#b77831" stroke-width="2"/>',
+    bread:'<path d="M22 54q18 7 38-2" stroke="#b6793d" stroke-width="2" fill="none"/>',
+    lentils:'<ellipse cx="30" cy="47" rx="3" ry="2" fill="#a97745"/><ellipse cx="42" cy="39" rx="3" ry="2" fill="#a97745"/>',
+    potato:'<path d="m24 31 5-2m24 24 4-2" stroke="#f6e4bd" stroke-width="3" stroke-linecap="round"/>',
+    carrot:'<path d="m40 52 7-3M28 31l6-3" stroke="#b85b22" stroke-width="2"/>',
+    onion:'<path d="m35 66-3 4m8-4v5m4-5 3 4" stroke="#9b774b" stroke-width="1.6"/>',
+    tomato:'<ellipse cx="49" cy="50" rx="15" ry="14" fill="#f4ac8c" stroke="#b44f39" stroke-width="2"/><path d="m49 39-2 9-8-4m10 4 10-4m-11 6-5 8m7-7 6 6" fill="none" stroke="#fff0b9" stroke-width="2.5"/>',
+    pepper:'<path d="M42 38q-4 12 0 23" stroke="#b75139" stroke-width="2" fill="none"/>',
+    cabbage:'<path d="M24 43q4 15 14 17m19-17-14 14" stroke="#688854" stroke-width="1.6" fill="none"/>',
+    mushroom:'<ellipse cx="40" cy="43" rx="26" ry="5" fill="#e8d7bf"/><path d="m19 43 8 2m5-4 4 5m8-5 2 5m8-4 6 1" stroke="#b0947b" stroke-width="1.4"/>',
+    apple:'<path d="M37 29q5-3 10-1" stroke="#a75242" stroke-width="2" fill="none"/>',
+    banana:'<path d="M25 51q16 8 30-2" stroke="#f8e6a2" stroke-width="3" fill="none"/>',
+    milk:'<path d="M43 53v10m-14-8h8m-8 4h8" stroke="#b6c6d7" stroke-width="1.5"/><circle cx="49" cy="22" r="3" fill="#fff"/>',
+    yogurt:'<path d="m31 60 19 0" stroke="#b4becb" stroke-width="2"/><path d="M35 41q6-5 12 0v9H35Z" fill="#fff8ed"/>',
+    cheese:'<path d="m19 57 9-1m8-7 3-1m18 9 4-1" stroke="#dfcc94" stroke-width="2"/>',
+    chicken:'<path d="M26 49q11-6 27 7M34 28q12 0 20 11M31 56l9 4" stroke="#ba806e" stroke-width="1.6" fill="none"/>',
+    egg:'<path d="M21 44q-2-12 6-18m16 26q-1-12 5-17" stroke="#fff6e4" stroke-width="3" stroke-linecap="round" fill="none"/>',
+    oil:'<path d="M28 34v5m0 20v3M36 15h10" stroke="#fff3ba" stroke-width="2"/><path d="M36 49h10" stroke="#a4914a" stroke-width="1.5"/>',
+    salt:'<path d="M33 45h14m-14 4h14m-14 4h9" stroke="#a6b5c0" stroke-width="1.4"/>'
+  };
+  const tint=['milk','yogurt','salt'].includes(key)?'#edf3fa':['carrot','tomato','pepper','apple'].includes(key)?'#fcf0e8':['cabbage','oil','banana'].includes(key)?'#f0f4e7':'#f6f0e5';
+  return `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="${tint}"/><ellipse cx="40" cy="69" rx="25" ry="4" fill="#202b43" opacity=".08"/><g stroke="#695d4c" stroke-opacity=".35" stroke-width=".8" stroke-linejoin="round">${shapes[key]||shapes.rice}</g>${accents[key]||''}</svg>`;
 }

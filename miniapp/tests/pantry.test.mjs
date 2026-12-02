@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pantryAmount,pantryDraft,pantryLabel,pantryCategories} from '../pantry.js';
+import {pantryAmount,pantryDraft,pantryLabel,pantryCategories,matchesProduct,productArt} from '../pantry.js';
 import {ingredients} from '../recipes.js';
 
 test('packages and partial packages convert to the planner base unit',()=>{
@@ -31,4 +31,10 @@ test('categories cover each product once',()=>{
  const keys=pantryCategories.flatMap(c=>c.keys);
  assert.equal(keys.length,new Set(keys).size);
  assert.deepEqual([...keys].sort(),Object.keys(ingredients).sort());
+});
+
+test('search supports synonyms, Serbian scripts, diacritics and empty queries',()=>{
+ for(const [key,q] of [['potato','картошка'],['milk','млеко'],['mushroom','šampinjoni'],['mushroom','sampinjoni'],['oats','овсянка'],['oil','подсолнечное масло']])assert(matchesProduct(key,q),q);
+ assert(matchesProduct('rice','  '));assert(!matchesProduct('rice','гречка'));assert(!matchesProduct('milk','рис'));
+ for(const key of Object.keys(ingredients))assert(productArt(key).includes('<svg'));
 });

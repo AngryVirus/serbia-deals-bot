@@ -49,5 +49,30 @@ export const recipes = [
  r('potato-cheese','Запечённый картофель с сыром','main',40,{potato:350,cheese:100,tomato:180,oil:10,salt:1},['Нарежьте картофель дольками, смешайте с маслом и солью.','Запекайте при 200 °C 30–35 минут до мягкости.','Раскрошите сыр сверху. Подавайте со свежими помидорами.'],'vegetables'),
  r('mushroom-lentil','Чечевица с грибами','main',35,{lentils:110,mushroom:180,onion:70,carrot:100,oil:10,salt:1},['Отварите промытую чечевицу 20–30 минут до мягкости.','Обжарьте лук, морковь и грибы с маслом 10 минут.','Соедините с чечевицей, посолите и прогрейте.'])
 ];
+export const cookingMethods = {
+ fry:{name:'Жарить',hint:'Сковорода и немного масла',path:'M3 13h12l-2 5H5Zm12 0 6-5M6 9V6m4 3V4'},
+ bake:{name:'Запекать',hint:'В духовке',path:'M3 3h18v18H3ZM3 8h18M7 5h1m4 0h1m4 0h1M7 12h10v6H7Z'},
+ boil:{name:'Варить',hint:'Каши, супы и гарниры',path:'M5 10h14v9H5ZM2 12h3m14 0h3M8 6V3m4 3V2m4 4V3M4 10h16'},
+ stew:{name:'Тушить',hint:'Под крышкой, на слабом огне',path:'M4 12h16l-2 8H6ZM3 10h18M7 10a5 5 0 0 1 10 0M11 4h2'},
+ raw:{name:'Без готовки',hint:'Собрать и подать',path:'M3 12h18c-1 6-5 9-9 9s-8-3-9-9ZM8 9c-5-6 3-8 4-2 2-7 9-4 5 1M12 12V7'}
+};
+const recipeMethods={
+ 'oats-apple':['boil'],'oats-banana':['boil'],'oats-water':['boil'],'rice-apple':['boil'],
+ 'yogurt-oats':['raw'],'eggs-tomato':['fry','stew'],'omelette':['fry'],
+ 'potato-breakfast':['boil','fry'],'chicken-rice':['fry','stew'],'chicken-potato':['bake'],
+ 'chicken-pasta':['boil','fry','stew'],'lentil-soup':['fry','boil'],
+ 'lentil-rice':['boil','fry'],'lentil-tomato':['fry','stew'],'mushroom-rice':['fry','stew'],
+ 'vegetable-rice':['fry','stew'],'pasta-tomato':['boil','fry','stew'],
+ 'pasta-mushroom':['boil','fry'],'potato-eggs':['boil','fry'],
+ 'cabbage-stew':['fry','stew'],'sataras':['boil','fry','stew'],
+ 'rice-eggs':['boil','fry'],'potato-cheese':['bake'],'mushroom-lentil':['boil','fry']
+};
+recipes.find(r=>r.id==='yogurt-oats').steps=['Используйте хлопья, на упаковке которых разрешено употребление без варки.','Смешайте хлопья с йогуртом и дайте размягчиться.','Добавьте кусочки банана.'];
+recipes.push(
+ r('baked-oats','Запечённая овсянка с яблоком','breakfast',35,{oats:80,apple:180,milk:180},['Разогрейте духовку до 180 °C. Нарежьте яблоко.','Смешайте хлопья, молоко и яблоко в небольшой форме.','Запекайте 25–30 минут до мягкости хлопьев.']),
+ r('fresh-salad','Салат с белым сыром и хлебом','main',10,{tomato:220,pepper:120,cheese:100,bread:100,oil:10,salt:1},['Вымойте и нарежьте помидоры и перец.','Добавьте раскрошенный сыр, масло и соль.','Перемешайте и подавайте с хлебом.'],'vegetables')
+);
+recipeMethods['baked-oats']=['bake'];recipeMethods['fresh-salad']=['raw'];
+for(const recipe of recipes)recipe.methods=recipeMethods[recipe.id];
 export const recipeById=Object.fromEntries(recipes.map(r=>[r.id,r]));
-export const defaults={adults:2,children:0,days:7,budget:7000,diet:'any',allergens:[],stores:['lidl','maxi','gomex'],maxMinutes:45,meals:['breakfast','lunch','dinner'],pantry:{},shopping:'multiple'};
+export const defaults={adults:2,children:0,days:7,budget:7000,diet:'any',allergens:[],stores:['lidl','maxi','gomex'],maxMinutes:45,methods:Object.keys(cookingMethods),meals:['breakfast','lunch','dinner'],pantry:{},shopping:'multiple'};

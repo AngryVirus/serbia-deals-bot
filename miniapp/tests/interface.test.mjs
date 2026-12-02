@@ -20,11 +20,19 @@ test('user can configure, generate, replace, inspect and check off shopping item
  click('[data-action="next"]');assert.match(w.document.querySelector('h2').textContent,/питаться/);
  click('[data-key="allergens"][data-value="milk"]');
  click('[data-action="next"]');
+ assert.match(w.document.querySelector('h2').textContent,/Как будем готовить/);
+ assert.equal(w.document.querySelectorAll('[data-key="methods"]').length,5);
+ click('[data-key="methods"][data-value="bake"]');
+ click('[data-action="next"]');
  const budget=w.document.querySelector('#budget');budget.value='5000';budget.dispatchEvent(new w.Event('input',{bubbles:true}));
  click('[data-action="next"]');
  const input=(selector,value)=>{const el=w.document.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
  assert.equal(w.document.querySelectorAll('.pantry-category').length,6);
  assert.equal(w.document.querySelectorAll('.pantry-tile').length,21);
+ input('#pantry-search','картошка');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,1);
+ input('#pantry-search','mleko');assert.equal(w.document.querySelector('.pantry-tile:not([hidden])').dataset.pantryOpen,'milk');
+ input('#pantry-search','несуществующий');assert.equal(w.document.querySelector('#pantry-no-results').hidden,false);
+ click('[data-clear-search]');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,21);
  click('[data-category="grains"]');assert.equal(w.document.querySelectorAll('.pantry-tile').length,5);
  click('[data-pantry-open="rice"]');
  click('[data-pantry-mode="packs"]');input('#pantry-packs','2');input('#pantry-amount','500');
@@ -54,7 +62,7 @@ test('user can configure, generate, replace, inspect and check off shopping item
  click('[data-route="shopping"]');await settle();
  assert(w.document.querySelectorAll('.shopping-row').length>0);
  click('[data-check]');assert.equal(w.document.querySelectorAll('.shopping-row.done').length,1);
- const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1000);assert.equal(saved.plan.length,21);assert.equal(saved.checked.length,1);
+ const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1000);assert.equal(saved.plan.length,21);assert(!saved.profile.methods.includes('bake'));assert(saved.plan.every(s=>!['chicken-potato','potato-cheese','baked-oats'].includes(s.recipe)));assert.equal(saved.checked.length,1);
  click('#about');assert.match(w.document.querySelector('#dialog-content').textContent,/снимок/);
  click('[data-action="delete"]');click('[data-action="confirm-delete"]');await settle();assert.equal(w.localStorage.getItem('dobar-plan-v1'),null);
  dom.window.close();

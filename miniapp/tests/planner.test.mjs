@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ingredients,defaults,recipeById} from '../recipes.js';
+import {ingredients,defaults,recipeById,recipes,cookingMethods} from '../recipes.js';
 import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement,demands} from '../planner.js';
 import {classify,catalogRows} from '../catalog.mjs';
 const today='2026-12-02';
@@ -56,4 +56,19 @@ test('product mapping rejects sauces, pet food, bakery salt, canned tomatoes and
 });
 test('available pantry can cover missing prices without inventing purchases',()=>{
  const q=createPricer({offers:[]},{...defaults,pantry:{rice:500}},today)({rice:200});assert.equal(q.missing,0);assert.equal(q.total,0);assert.equal(q.lines[0].need,0);
+});
+
+test('every recipe has explicit valid methods and mixed cooking needs every method',()=>{
+ for(const r of recipes){assert(r.methods.length>0);assert(r.methods.every(m=>cookingMethods[m]));}
+ assert(!allowed(recipeById['chicken-pasta'],normalizeProfile({...defaults,methods:['boil','stew']})));
+ assert(allowed(recipeById['chicken-potato'],normalizeProfile({...defaults,methods:['bake']})));
+});
+test('oven-only generation and replacements do not introduce frying or boiling',()=>{
+ const p=normalizeProfile({...defaults,methods:['bake']});
+ const plan=generatePlan(p,catalog,0,today);
+ assert(plan.every(s=>recipeById[s.recipe].methods.every(m=>m==='bake')));
+ const index=plan.findIndex(s=>s.meal==='lunch'),next=replacement(plan,index,p,catalog,today);
+ assert(next);assert(next.every(s=>recipeById[s.recipe].methods.every(m=>m==='bake')));
+ assert.throws(()=>generatePlan({...defaults,methods:[]},catalog,0,today),/способ/);
+ assert.equal(normalizeProfile({}).methods.length,5);
 });

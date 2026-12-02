@@ -1,4 +1,4 @@
-import {ingredients,recipes,recipeById,defaults} from './recipes.js';
+import {ingredients,recipes,recipeById,defaults,cookingMethods} from './recipes.js';
 export const money=cents=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cents/100)+' RSD';
 export function day(now=new Date()) {return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Belgrade',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
 export function currentPrice(o,today=day()) {
@@ -14,12 +14,13 @@ export function normalizeProfile(input={}){
  p.allergens=Array.isArray(p.allergens)?p.allergens.filter(x=>['gluten','milk','egg','nuts','soy','fish'].includes(x)):[];
  p.stores=Array.isArray(p.stores)?p.stores.filter(x=>['lidl','maxi','gomex','aman','metro','matijevic'].includes(x)):defaults.stores;
  p.meals=Array.isArray(p.meals)?['breakfast','lunch','dinner'].filter(x=>p.meals.includes(x)):defaults.meals;
+ p.methods=Array.isArray(p.methods)?Object.keys(cookingMethods).filter(k=>p.methods.includes(k)):Object.keys(cookingMethods);
  p.shopping=p.shopping==='single'?'single':'multiple';
  p.pantry=Object.fromEntries(Object.entries(p.pantry||{}).filter(([k,v])=>ingredients[k]&&Number.isFinite(+v)&&+v>0).map(([k,v])=>[k,Math.min(100000,+v)]));
  return p;
 }
 export function allowed(r,p){
- return r.minutes<=p.maxMinutes&&Object.keys(r.items).every(k=>{
+ return r.methods.every(m=>(p.methods||defaults.methods).includes(m))&&r.minutes<=p.maxMinutes&&Object.keys(r.items).every(k=>{
   const i=ingredients[k];return !i.allergens?.some(a=>p.allergens.includes(a))&&(p.diet==='any'||!i.animal)&&(p.diet!=='vegan'||(!i.vegetarian&&!i.allergens?.some(a=>['milk','egg'].includes(a))));
  });
 }
@@ -62,9 +63,10 @@ export function pricePlan(plan,profile,catalog,today=day()){
 export function generatePlan(profile,catalog,seed=0,today=day()){
  const p=normalizeProfile(profile);
  if(!p.stores.length)throw Error('Выберите хотя бы один магазин.');
+ if(!p.methods.length)throw Error('Выберите хотя бы один способ приготовления.');
  if(!p.meals.length)throw Error('Выберите хотя бы один приём пищи.');
  const pool=recipes.filter(r=>allowed(r,p)),pricer=createPricer(catalog,p,today);
- for(const meal of p.meals)if(!pool.some(r=>r.meal===(meal==='breakfast'?'breakfast':'main')))throw Error('Для этих ограничений пока мало рецептов. Увеличьте время готовки или измените предпочтения.');
+ for(const meal of p.meals)if(!pool.some(r=>r.meal===(meal==='breakfast'?'breakfast':'main')))throw Error('Для этих ограничений пока мало рецептов. Добавьте способы приготовления, увеличьте время или измените приёмы пищи.');
  let best=null;
  for(let attempt=0;attempt<6;attempt++){
   let plan=[],uses={},totals={};
