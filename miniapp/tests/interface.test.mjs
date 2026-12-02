@@ -1,3 +1,4 @@
+import {ingredients} from '../recipes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -45,11 +46,11 @@ test('user can configure, generate, replace, inspect and check off shopping item
  click('[data-action="quiz-summary"]');assert.match(w.document.querySelector('#dialog-content').textContent,/Шампиньоны/);click('.close-dialog');
  const input=(selector,value)=>{const el=w.document.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
  assert.equal(w.document.querySelectorAll('.pantry-category').length,6);
- assert.equal(w.document.querySelectorAll('.pantry-tile').length,21);
+ assert.equal(w.document.querySelectorAll('.pantry-tile').length,Object.keys(ingredients).length);
  input('#pantry-search','картошка');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,1);
  input('#pantry-search','mleko');assert.equal(w.document.querySelector('.pantry-tile:not([hidden])').dataset.pantryOpen,'milk');
  input('#pantry-search','несуществующий');assert.equal(w.document.querySelector('#pantry-no-results').hidden,false);
- click('[data-clear-search]');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,21);
+ click('[data-clear-search]');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,Object.keys(ingredients).length);
  click('[data-category="grains"]');assert.equal(w.document.querySelectorAll('.pantry-tile').length,5);
  click('[data-pantry-open="rice"]');
  click('[data-pantry-mode="packs"]');input('#pantry-packs','2');input('#pantry-amount','500');

@@ -2,6 +2,9 @@
 // These are illustrative serving suggestions, not photographs.
 const cache=new Map();
 const shapes={
+ sausage:'<ellipse rx="23" ry="17" fill="#ac6155"/><ellipse cy="-2" rx="21" ry="16" fill="#da9987"/><g fill="#f5d5b7"><circle cx="-9" cy="-6" r="3"/><circle cx="9" cy="2" r="4"/><circle cx="-4" cy="7" r="3"/></g>',
+ cucumber:'<ellipse rx="20" ry="14" fill="#537c47"/><ellipse cy="-1" rx="17" ry="11" fill="#c4d499"/><path d="m-8-2 4 3m6-5 3 4m2 2 4-2" stroke="#f8f1ce" stroke-width="3"/>',
+ butter:'<path d="m-17-10 28-2 7 8-5 17-29-3Z" fill="#edcc7b"/>',
  apple:'<path d="M-24 7Q-17-20 22-10L26-4Q1-7-18 14Z" fill="#bb4b43"/><path d="M-20 8Q-12-16 21-7L17-1Q-1-3-16 12Z" fill="#fff1d4"/><path d="m-3 1 2-6 4 3Z" fill="#885c3d"/>',
  banana:'<ellipse rx="17" ry="14" fill="#d8b86e"/><ellipse cy="-2" rx="16" ry="13" fill="#fff0b3"/><path d="m0-8 3 5 5 3-6 2-2 6-3-5-5-3 6-2Z" fill="#dfc98e"/><circle cy="-1" r="2" fill="#b59760"/>',
  potato:'<path d="m-20-12 27-5 16 17-9 18-27 0-12-15Z" fill="#b57b3a"/><path d="m-20-15 27-5 16 17-10 15-26 0-12-12Z" fill="#edca79"/><path d="m-12-11 17-3 10 9-3 5-20-1Z" fill="#f6df9b"/><path d="m-12 5 4 1m15-13 3 1" stroke="#ac783c" stroke-width="2"/>',

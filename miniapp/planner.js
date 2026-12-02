@@ -124,3 +124,11 @@ export function exclusionSuggestions(profile){
  }
  return sets.filter(keys=>keys.length&&!mealAvailability({...p,excluded:p.excluded.filter(k=>!keys.includes(k))}).missing.length).slice(0,3).map(keys=>({keys,counts:mealAvailability({...p,excluded:p.excluded.filter(k=>!keys.includes(k))}).counts}));
 }
+
+export function pantryMatches(profile){
+ const p=normalizeProfile(profile);
+ return recipes.filter(r=>allowed(r,p)).map(r=>{
+  const needs=Object.entries(r.items).map(([key,n])=>({key,missing:Math.max(0,Math.ceil(n*portions(p))-(p.pantry[key]||0))}));
+  return {recipe:r,missing:needs.filter(n=>n.missing),matched:needs.filter(n=>p.pantry[n.key]>0).length};
+ }).filter(x=>x.matched>0).sort((a,b)=>a.missing.length-b.missing.length||b.matched-a.matched||a.recipe.minutes-b.recipe.minutes);
+}

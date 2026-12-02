@@ -129,3 +129,13 @@ test('new store preferences persist and a store without prices is never free',()
  const p={...defaults,stores:['mixmarkt']};const q=pricePlan([{day:0,meal:'breakfast',recipe:'oats-apple'}],p,catalog,today);
  assert.ok(q.missing>0);assert.equal(q.complete,false);assert.equal(q.withinBudget,false);
 });
+
+test('bread and ready-to-eat sausage produce sandwiches with quantity-aware pantry matching',async()=>{
+ const {pantryMatches}=await import('../planner.js');
+ const p={...defaults,adults:1,children:0,pantry:{bread:100,sausage:70}};
+ const matches=pantryMatches(p);assert.equal(matches[0].recipe.id,'sausage-sandwich');assert.deepEqual(matches[0].missing,[]);
+ assert.ok(pantryMatches({...p,pantry:{bread:50,sausage:70}}).find(x=>x.recipe.id==='sausage-sandwich').missing.some(x=>x.key==='bread'&&x.missing===50));
+ assert.ok(!pantryMatches({...p,excluded:['sausage']}).some(x=>x.recipe.items.sausage));
+ assert.ok(!pantryMatches({...p,allergens:['soy']}).some(x=>x.recipe.items.sausage));
+ assert.ok(!pantryMatches({...p,diet:'vegetarian'}).some(x=>x.recipe.items.sausage));
+});

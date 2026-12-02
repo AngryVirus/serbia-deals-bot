@@ -2,14 +2,14 @@ import {ingredients} from './recipes.js';
 
 export const pantryCategories = [
   {id:'grains',name:'Крупы и хлеб',keys:['oats','rice','pasta','bread','lentils']},
-  {id:'vegetables',name:'Овощи и грибы',keys:['potato','carrot','onion','tomato','pepper','cabbage','mushroom']},
+  {id:'vegetables',name:'Овощи и грибы',keys:['potato','carrot','onion','tomato','pepper','cabbage','mushroom','cucumber']},
   {id:'fruit',name:'Фрукты',keys:['apple','banana']},
-  {id:'dairy',name:'Молочные продукты',keys:['milk','yogurt','cheese']},
-  {id:'protein',name:'Мясо и яйца',keys:['chicken','egg']},
+  {id:'dairy',name:'Молочные продукты',keys:['milk','yogurt','cheese','butter']},
+  {id:'protein',name:'Мясо и яйца',keys:['chicken','egg','sausage']},
   {id:'basics',name:'Для готовки',keys:['oil','salt']},
 ];
 
-const aliases={oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб pečurke gljive',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
+const aliases={sausage:'колбаса колбаска салями salama kobasica',cucumber:'огурцы огурчик krastavci',butter:'масло сливочное maslac puter',oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб pečurke gljive',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
 const serbianCyr=Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c,i)=>[c,['a','b','v','g','d','dj','e','z','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','c','u','f','h','c','c','dz','s'][i]]));
 const searchNorm=text=>String(text).toLowerCase().replace(/ё/g,'е').replace(/đ/g,'dj').normalize('NFD').replace(/\p{M}/gu,'').trim();
 const translit=text=>searchNorm(text).replace(/[абвгдђежзијклљмнњопрстћуфхцчџш]/g,c=>serbianCyr[c]);
@@ -48,6 +48,9 @@ export function pantryLabel(key,total,stored) {
 // Small, consistent vector product illustrations; decorative beside product names.
 export function productArt(key) {
   const shapes={
+ sausage:'<rect x="16" y="26" width="47" height="27" rx="13" fill="#ad6358"/><ellipse cx="59" cy="40" rx="12" ry="14" fill="#dc9b8b"/><g fill="#f7d9bd"><circle cx="57" cy="34" r="3"/><circle cx="63" cy="42" r="3"/><circle cx="54" cy="46" r="2"/></g>',
+ cucumber:'<ellipse cx="40" cy="41" rx="28" ry="14" transform="rotate(-30 40 41)" fill="#63864e"/><path d="m20 50 37-22m-32 27 36-21" stroke="#a6bd77" stroke-width="3"/>',
+ butter:'<path d="m16 42 20-19 29 12-8 24-35-4Z" fill="#e5c477"/><path d="m16 42 20-19 29 12-25 17Z" fill="#f9e3a3"/>',
     oats:'<path d="M22 19h36l5 42H17Z" fill="#e6be84"/><path d="M24 25h32v29H24Z" fill="#fff3d7"/><path d="M40 29v22" stroke="#aa7b35" stroke-width="1.5"/><g fill="#bc9657"><ellipse cx="36" cy="33" rx="3" ry="5" transform="rotate(-35 36 33)"/><ellipse cx="44" cy="38" rx="3" ry="5" transform="rotate(35 44 38)"/><ellipse cx="36" cy="44" rx="3" ry="5" transform="rotate(-35 36 44)"/></g>',
     rice:'<path d="M22 18h36l6 44H16Z" fill="#e0c9a0"/><rect x="24" y="29" width="32" height="24" rx="7" fill="#fff9eb"/><g fill="#bba57e"><ellipse cx="33" cy="38" rx="2" ry="5" transform="rotate(30 33 38)"/><ellipse cx="45" cy="43" rx="2" ry="5" transform="rotate(-35 45 43)"/><ellipse cx="35" cy="47" rx="2" ry="4"/></g>',
     pasta:'<rect x="19" y="17" width="42" height="47" rx="7" fill="#df9e4e"/><rect x="24" y="27" width="32" height="28" rx="5" fill="#fff1c9"/><g fill="#e7b85e" stroke="#c38e36" stroke-width="1.2"><rect x="28" y="32" width="6" height="17" rx="2" transform="rotate(-28 31 40)"/><rect x="40" y="34" width="6" height="17" rx="2" transform="rotate(28 43 42)"/><rect x="46" y="29" width="6" height="13" rx="2" transform="rotate(-20 49 35)"/></g>',
