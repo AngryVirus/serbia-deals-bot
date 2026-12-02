@@ -74,12 +74,28 @@ test('oven-only generation and replacements do not introduce frying or boiling',
 });
 
 test('expanded collection is valid and covers simple one-method meals',()=>{
- assert(recipes.length>=60);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert(recipes.length>=100);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  for(const r of recipes){assert(r.steps.length>=2,r.id);for(const [key,n] of Object.entries(r.items)){assert(ingredients[key],key);assert(n>0,r.id);}}
- for(const methods of [['boil'],['fry'],['bake'],['raw']]){
+ for(const methods of [['boil'],['fry'],['bake'],['raw'],['stew']]){
   const p=normalizeProfile({...defaults,methods,maxMinutes:45});const plan=generatePlan(p,catalog,0,today);
   assert.equal(plan.length,21);assert(plan.every(s=>allowed(recipeById[s.recipe],p)));
  }
  const veganBoiled=normalizeProfile({...defaults,diet:'vegan',methods:['boil']});
  assert.equal(generatePlan(veganBoiled,catalog,0,today).length,21);
+});
+
+test('new vegan breakfasts support raw, baked and stewed full-week plans',()=>{
+ for(const method of ['raw','bake','stew']){
+  const p=normalizeProfile({...defaults,diet:'vegan',allergens:['milk','egg'],methods:[method],maxMinutes:45});
+  const plan=generatePlan(p,catalog,0,today);
+  assert.equal(plan.length,21,method);
+  for(const slot of plan){
+   const recipe=recipeById[slot.recipe];
+   assert(allowed(recipe,p),recipe.id);
+   assert.deepEqual(recipe.methods,[method]);
+   for(const key of Object.keys(recipe.items))assert(!ingredients[key].animal&&!ingredients[key].vegetarian,key);
+  }
+  const next=replacement(plan,0,p,catalog,today);
+  assert(next,method);assert(allowed(recipeById[next[0].recipe],p));
+ }
 });

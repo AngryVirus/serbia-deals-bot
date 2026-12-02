@@ -1,3 +1,4 @@
+import {moreRecipes} from './more-recipes.js';
 // Recipe amounts are raw ingredients per adult serving, in grams/ml/pieces.
 export const ingredients = {
  oats:{name:'Овсяные хлопья',sr:'Ovsene pahuljice',unit:'г',group:'Крупы и хлеб',allergens:['gluten']},
@@ -112,5 +113,6 @@ recipes.push(
  extra('tomato-yogurt-salad','Салат с помидорами и йогуртом','main',10,{tomato:250,pepper:150,cheese:80,yogurt:100,bread:120,salt:1},['Вымойте и нарежьте помидоры и перец.','Добавьте раскрошенный сыр, заправьте йогуртом и посолите.','Подавайте с хлебом.'],['raw'],'vegetables')
 );
 
+recipes.push(...moreRecipes);
 export const recipeById=Object.fromEntries(recipes.map(r=>[r.id,r]));
 export const defaults={adults:2,children:0,days:7,budget:7000,diet:'any',allergens:[],stores:['lidl','maxi','gomex'],maxMinutes:45,methods:Object.keys(cookingMethods),meals:['breakfast','lunch','dinner'],pantry:{},shopping:'multiple'};
