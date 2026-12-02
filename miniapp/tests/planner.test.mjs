@@ -72,3 +72,14 @@ test('oven-only generation and replacements do not introduce frying or boiling',
  assert.throws(()=>generatePlan({...defaults,methods:[]},catalog,0,today),/способ/);
  assert.equal(normalizeProfile({}).methods.length,5);
 });
+
+test('expanded collection is valid and covers simple one-method meals',()=>{
+ assert(recipes.length>=60);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ for(const r of recipes){assert(r.steps.length>=2,r.id);for(const [key,n] of Object.entries(r.items)){assert(ingredients[key],key);assert(n>0,r.id);}}
+ for(const methods of [['boil'],['fry'],['bake'],['raw']]){
+  const p=normalizeProfile({...defaults,methods,maxMinutes:45});const plan=generatePlan(p,catalog,0,today);
+  assert.equal(plan.length,21);assert(plan.every(s=>allowed(recipeById[s.recipe],p)));
+ }
+ const veganBoiled=normalizeProfile({...defaults,diet:'vegan',methods:['boil']});
+ assert.equal(generatePlan(veganBoiled,catalog,0,today).length,21);
+});

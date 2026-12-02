@@ -60,13 +60,18 @@ export function pricePlan(plan,profile,catalog,today=day()){
  const p=normalizeProfile(profile),basket=createPricer(catalog,p,today)(demands(plan,p));
  return {...basket,complete:basket.missing===0,withinBudget:basket.missing===0&&basket.total<=p.budget*100};
 }
+export function mealAvailability(profile){
+ const p=normalizeProfile(profile),pool=recipes.filter(r=>allowed(r,p));
+ const counts=Object.fromEntries(p.meals.map(meal=>[meal,pool.filter(r=>r.meal===(meal==='breakfast'?'breakfast':'main')).length]));
+ return {counts,missing:p.meals.filter(meal=>!counts[meal])};
+}
 export function generatePlan(profile,catalog,seed=0,today=day()){
  const p=normalizeProfile(profile);
  if(!p.stores.length)throw Error('Выберите хотя бы один магазин.');
  if(!p.methods.length)throw Error('Выберите хотя бы один способ приготовления.');
  if(!p.meals.length)throw Error('Выберите хотя бы один приём пищи.');
  const pool=recipes.filter(r=>allowed(r,p)),pricer=createPricer(catalog,p,today);
- for(const meal of p.meals)if(!pool.some(r=>r.meal===(meal==='breakfast'?'breakfast':'main')))throw Error('Для этих ограничений пока мало рецептов. Добавьте способы приготовления, увеличьте время или измените приёмы пищи.');
+ const missing=mealAvailability(p).missing;if(missing.length){const names={breakfast:'завтрака',lunch:'обеда',dinner:'ужина'};const error=Error('Пока мало рецептов для '+missing.map(m=>names[m]).join(', ')+'. Проверьте способы готовки, время и питание.');error.code='recipe_coverage';throw error;}
  let best=null;
  for(let attempt=0;attempt<6;attempt++){
   let plan=[],uses={},totals={};

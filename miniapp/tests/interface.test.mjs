@@ -65,5 +65,20 @@ test('user can configure, generate, replace, inspect and check off shopping item
  const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1000);assert.equal(saved.plan.length,21);assert(!saved.profile.methods.includes('bake'));assert(saved.plan.every(s=>!['chicken-potato','potato-cheese','baked-oats'].includes(s.recipe)));assert.equal(saved.checked.length,1);
  click('#about');assert.match(w.document.querySelector('#dialog-content').textContent,/снимок/);
  click('[data-action="delete"]');click('[data-action="confirm-delete"]');await settle();assert.equal(w.localStorage.getItem('dobar-plan-v1'),null);
+ // Explicit skip works with no pantry entries.
+ click('[data-step="4"]');click('[data-action="skip-pantry"]');await settle();
+ assert.equal(w.location.hash,'#plan');assert.equal(w.document.querySelectorAll('.meal-card').length,3);
+ assert.deepEqual(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry,{});
+ // A restrictive profile exits pantry and offers actionable recovery rather than trapping the user.
+ click('[data-route="setup"]');await settle();click('[data-step="1"]');
+ click('[data-key="maxMinutes"][data-value="15"]');click('[data-step="2"]');
+ for(const key of ['fry','boil','stew','raw'])click(`[data-key="methods"][data-value="${key}"]`);
+ assert.match(w.document.querySelector('#step-content').textContent,/Нет подходящих блюд/);
+ click('[data-action="next"]');assert.match(w.document.querySelector('#form-error').textContent,/Нет блюд/);
+ click('[data-step="4"]');click('[data-action="skip-pantry"]');await settle();
+ assert.equal(w.location.hash,'#plan');assert.match(w.document.querySelector('h2').textContent,/Уточним настройки/);
+ click('[data-recover="1"]');await settle();assert.equal(w.location.hash,'#setup');
+ click('[data-key="maxMinutes"][data-value="45"]');click('[data-step="4"]');
+ click('[data-action="skip-pantry"]');await settle();assert.equal(w.document.querySelectorAll('.meal-card').length,3);
  dom.window.close();
 });
