@@ -115,3 +115,11 @@ test('disliked foods stay excluded from generated menus and chosen replacements'
  assert.equal(replaceWith(plan,0,good.id,p),null,'main cannot replace breakfast');
  assert.equal(replaceWith(plan,-1,good.id,p),null);
 });
+
+test('recovery suggestions restore all meals without relaxing allergies or diet',async()=>{
+ const {exclusionSuggestions,mealAvailability}=await import('../planner.js');
+ const p=normalizeProfile({...defaults,diet:'vegan',allergens:['gluten'],excluded:Object.keys(ingredients),maxMinutes:60});
+ const suggestions=exclusionSuggestions(p);assert.ok(suggestions.length);
+ for(const {keys} of suggestions){const recovered={...p,excluded:p.excluded.filter(k=>!keys.includes(k))};assert.equal(mealAvailability(recovered).missing.length,0);for(const k of keys){assert.ok(!ingredients[k].animal&&!ingredients[k].vegetarian);assert.ok(!ingredients[k].allergens?.includes('gluten'));}}
+ assert.deepEqual(exclusionSuggestions({...p,methods:[]}),[]);
+});

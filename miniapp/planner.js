@@ -108,3 +108,18 @@ export function replaceWith(plan,index,recipeId,profile){
  return plan.map((s,i)=>i===index?{...s,recipe:recipeId}:s);
 }
 export function shoppingText(quote){return quote.lines.filter(l=>l.need>0).map(l=>`${ingredients[l.key].name}: ${l.need} ${ingredients[l.key].unit}${l.offer?` — ${l.packs} уп. × ${l.offer.name} · ${l.offer.format} · ${money(l.cost)}`:' — цену уточнить'}`).join('\n');}
+
+// Suggest only explicit changes to dislikes; never relax allergies or diet.
+export function exclusionSuggestions(profile){
+ const p=normalizeProfile(profile),missing=mealAvailability(p).missing;
+ if(!missing.length||!p.excluded.length)return [];
+ const pool=recipes.filter(r=>allowed(r,{...p,excluded:[]}));
+ let sets=[[]];
+ for(const meal of [...new Set(missing.map(m=>m==='breakfast'?'breakfast':'main'))]){
+  const options=pool.filter(r=>r.meal===meal).map(r=>p.excluded.filter(k=>Object.hasOwn(r.items,k)));
+  const unique=new Map();
+  for(const a of sets)for(const b of options){const keys=[...new Set([...a,...b])].sort();unique.set(keys.join(','),keys);}
+  sets=[...unique.values()].sort((a,b)=>a.length-b.length);
+ }
+ return sets.filter(keys=>keys.length&&!mealAvailability({...p,excluded:p.excluded.filter(k=>!keys.includes(k))}).missing.length).slice(0,3).map(keys=>({keys,counts:mealAvailability({...p,excluded:p.excluded.filter(k=>!keys.includes(k))}).counts}));
+}
