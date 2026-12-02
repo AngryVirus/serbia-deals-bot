@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ingredients,defaults,recipeById} from '../recipes.js';
+import {generatePlan,pricePlan,createPricer,currentPrice,allowed,normalizeProfile,replacement} from '../planner.js';
+import {classify,catalogRows} from '../catalog.mjs';
+const today='2026-12-02';
+const offers=Object.keys(ingredients).map((k,i)=>({id:String(i),ingredient:k,amount:k==='egg'?10:1000,source:'lidl',format:'Lidl',regular:10000,date:today,name:k}));
+const catalog={offers};
+test('shopping aggregates quantities, subtracts pantry once and buys whole packs',()=>{
+ const quote=createPricer(catalog,{...defaults,pantry:{rice:300}},today)({rice:1400});
+ assert.equal(quote.lines[0].packs,2);assert.equal(quote.lines[0].leftover,900);assert.equal(quote.total,20000);
+});
+test('unknown and expired prices are not zero-cost coverage or a budget success',()=>{
+ const plan=[{day:0,meal:'breakfast',recipe:'oats-apple'}];
+ const q=pricePlan(plan,defaults,{offers:[]},today);assert.equal(q.complete,false);assert.equal(q.withinBudget,false);assert.equal(q.missing,3);
+ assert.equal(currentPrice({...offers[0],date:'2026-11-29'},today),null);
+ assert.equal(currentPrice({...offers[0],date:'2026-12-03'},today),null);
+});
+test('promotion activates only between inclusive begin/end dates',()=>{
+ const o={...offers[0],discount:7000,begin:'2026-12-01',end:'2026-12-02'};
+ assert.equal(currentPrice(o,today),7000);assert.equal(currentPrice({...o,begin:'2026-12-03'},today),10000);assert.equal(currentPrice({...o,end:'2026-12-01'},today),10000);
+});
+test('one-store quote does not combine different formats within a retailer',()=>{
+ const rows=[{...offers[0],ingredient:'rice',format:'Maxi',source:'maxi',regular:1000},{...offers[0],ingredient:'milk',format:'Tempo',source:'maxi',regular:1000}];
+ const p={...defaults,shopping:'single'};const q=createPricer({offers:rows},p,today)({rice:100,milk:100});assert.equal(q.missing,1);
+});
+test('allergen and vegan filters remain enforced in generation and replacement',()=>{
+ const p=normalizeProfile({...defaults,diet:'vegan',allergens:['gluten'],maxMinutes:45});
+ const plan=generatePlan(p,catalog,0,today);assert.equal(plan.length,21);
+ for(const s of plan){const r=recipeById[s.recipe];assert(allowed(r,p));for(const k of Object.keys(r.items))assert(!ingredients[k].animal&&!ingredients[k].vegetarian&&!ingredients[k].allergens?.includes('gluten'));}
+ const next=replacement(plan,0,p,catalog,today);if(next)assert(allowed(recipeById[next[0].recipe],p));
+});
+test('insufficient recipe coverage is explicit, not silently relaxed',()=>{
+ assert.throws(()=>generatePlan({...defaults,diet:'vegan',allergens:['gluten'],maxMinutes:15},catalog,0,today),/мало рецептов/);
+ assert.throws(()=>generatePlan({...defaults,stores:[]},catalog,0,today),/магазин/);
+});
+test('very low budget never fabricates affordability',()=>{
+ const expensive={offers:offers.map(o=>({...o,regular:1000000}))};
+ const plan=generatePlan({...defaults,budget:500},expensive,0,today);const q=pricePlan(plan,{...defaults,budget:500},expensive,today);assert.equal(q.complete,true);assert.equal(q.withinBudget,false);
+});
+test('stored invalid settings are bounded and sanitized',()=>{
+ const p=normalizeProfile({adults:Infinity,children:-4,budget:'bad',pantry:{rice:-1,milk:NaN,evil:100},meals:'bad',stores:['unknown']});
+ assert.equal(p.adults,2);assert.equal(p.children,0);assert.equal(p.budget,7000);assert.deepEqual(p.pantry,{});assert.deepEqual(p.stores,[]);
+});
+test('product mapping rejects sauces, pet food, bakery salt, canned tomatoes and uncertain weights',()=>{
+ for(const name of ['Kuvani paradajz Tomatino 1.03kg','Paradajz oljusteni Gustona 400g','Kifla kim I morska so Kircanski 100g','Mleko za mačke 2x200ml','SVEŽE POVRĆE PAPRIKA CRVENA DŽAK CCA 6 KG','Suncokretovo ulje 500g','Jogurt jagoda 400g','Pileći file dimljeni 500g','Pirinac 500g 1kg'])assert.equal(classify({name}),null,name);
+ assert.deepEqual(classify({name:'Ovsene pahuljice MK16 500g'}),{ingredient:'oats',amount:500});
+ assert.deepEqual(classify({name:'Jaja M 10/1 MK20 10kom.'}),{ingredient:'egg',amount:10});
+ assert.equal(classify({name:'Jaja M 10/1 15kom.'}),null);
+ assert.equal(catalogRows([{name:'Socivo Gustona 400g'}],{alias:'maxi'}).length,0);
+});
+test('available pantry can cover missing prices without inventing purchases',()=>{
+ const q=createPricer({offers:[]},{...defaults,pantry:{rice:500}},today)({rice:200});assert.equal(q.missing,0);assert.equal(q.total,0);assert.equal(q.lines[0].need,0);
+});
