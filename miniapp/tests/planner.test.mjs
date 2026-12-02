@@ -123,3 +123,9 @@ test('recovery suggestions restore all meals without relaxing allergies or diet'
  for(const {keys} of suggestions){const recovered={...p,excluded:p.excluded.filter(k=>!keys.includes(k))};assert.equal(mealAvailability(recovered).missing.length,0);for(const k of keys){assert.ok(!ingredients[k].animal&&!ingredients[k].vegetarian);assert.ok(!ingredients[k].allergens?.includes('gluten'));}}
  assert.deepEqual(exclusionSuggestions({...p,methods:[]}),[]);
 });
+
+test('new store preferences persist and a store without prices is never free',()=>{
+ for(const store of ['aman','metro','matijevic','mixmarkt'])assert.deepEqual(normalizeProfile({...defaults,stores:[store]}).stores,[store]);
+ const p={...defaults,stores:['mixmarkt']};const q=pricePlan([{day:0,meal:'breakfast',recipe:'oats-apple'}],p,catalog,today);
+ assert.ok(q.missing>0);assert.equal(q.complete,false);assert.equal(q.withinBudget,false);
+});

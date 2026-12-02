@@ -26,3 +26,5 @@ body[data-route=setup] #main{padding-bottom:var(--quiz-bottom)}body[data-route=r
 @media print{.quiz-dock,.quiz-top,.generation-overlay,.start-screen{display:none!important}body{background:#fff}body:before{display:none}#main{max-width:none;min-height:0;padding:0}.bottom-nav{display:none!important}.recipe-library{grid-template-columns:repeat(3,1fr)}}
 
 .meal-actions{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}.meal-actions .text-button{margin:0;padding:8px 0;min-height:44px}.meal-actions .meal-favorite{margin-left:auto;min-width:44px}.meal-card .eyebrow{padding-right:0}.meal-replace{text-decoration:underline;text-underline-offset:3px}
+
+.quiz-store .store-wordmark{font-size:clamp(1.1rem,4.5vw,1.8rem);letter-spacing:-.03em;padding-right:18px}.quiz-store .store-status{font-size:.875rem;line-height:1.4}

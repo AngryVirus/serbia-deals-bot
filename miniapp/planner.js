@@ -1,3 +1,4 @@
+import {stores} from './stores.js';
 import {ingredients,recipes,recipeById,defaults,cookingMethods} from './recipes.js';
 export const money=cents=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cents/100)+' RSD';
 export function day(now=new Date()) {return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Belgrade',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
@@ -13,7 +14,7 @@ export function normalizeProfile(input={}){
  p.diet=['any','vegetarian','vegan'].includes(p.diet)?p.diet:'any';
  p.allergens=Array.isArray(p.allergens)?p.allergens.filter(x=>['gluten','milk','egg','nuts','soy','fish'].includes(x)):[];
  p.excluded=Array.isArray(p.excluded)?[...new Set(p.excluded.filter(k=>Object.hasOwn(ingredients,k)))]:[];
- p.stores=Array.isArray(p.stores)?p.stores.filter(x=>['lidl','maxi','gomex','aman','metro','matijevic'].includes(x)):defaults.stores;
+ p.stores=Array.isArray(p.stores)?p.stores.filter(x=>stores.some(s=>s.id===x)):defaults.stores;
  p.meals=Array.isArray(p.meals)?['breakfast','lunch','dinner'].filter(x=>p.meals.includes(x)):defaults.meals;
  p.methods=Array.isArray(p.methods)?Object.keys(cookingMethods).filter(k=>p.methods.includes(k)):Object.keys(cookingMethods);
  p.shopping=p.shopping==='single'?'single':'multiple';

@@ -15,7 +15,7 @@ from .prices import parse_prices
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--sources', default='lidl,maxi,gomex')
+    parser.add_argument('--sources', default='lidl,maxi,gomex,aman,metro,matijevic')
     parser.add_argument('--budget', type=int, default=180)
     parser.add_argument('--output', default=str(ROOT/'miniapp/data/catalog.json'))
     args = parser.parse_args()

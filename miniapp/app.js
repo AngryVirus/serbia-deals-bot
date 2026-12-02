@@ -1,3 +1,4 @@
+import {storeNames as sourceNames} from './stores.js';
 import {quizSteps,LAST_STEP,restoreStep,quizScreen} from './quiz.js';
 import {dishArt as art} from './visuals.js';
 import {pantryCategories,unitsFor,pantryAmount,pantryDraft,pantryLabel,productArt,matchesProduct} from './pantry.js';
@@ -15,7 +16,7 @@ const storage=()=>{try{localStorage.setItem('dobar-plan-v1',JSON.stringify({prof
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
 function update(key,value){planningError=null;profile=normalizeProfile({...profile,[key]:value});plan=[];checked.clear();storage();}
 const mealNames={breakfast:'Завтрак',lunch:'Обед',dinner:'Ужин'},dietNames={any:'Обычное',vegetarian:'Без мяса',vegan:'Растительное'};
-const sourceNames={lidl:'Lidl',maxi:'Maxi',gomex:'Gomex'};
+
 const quantity=(n,key)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' '+ingredients[key].unit;
 function sourceDate(){return catalog.sources.map(s=>s.date).sort().at(-1);}
 function freshCount(){return new Set(catalog.offers.filter(o=>currentPrice(o)!==null).map(o=>o.source)).size;}
