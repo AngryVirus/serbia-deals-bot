@@ -30,11 +30,11 @@ const rules={
  beans:[/\bpasulj\b/,/konz|kuvan|bonduelle|tegla|gotov|salat|supa|sos|pastet|pelat|\dx\d|\bx\d|kom\b|pasta|zacin|smrzn/],
  zucchini:[/\btikvic\w*\b/,/tikves|vino|sok|kis|konz|sus|mesav|smrzn|zamrz|kuvan|pire|sos|mini|grilov|pohovan|cvet|secen|rezan/],
  spinach:[/\bspanac\b/,/briket|smrzn|zamrz|kuvan|pire|sos|pelat|supa|kremast|pita|tost|baby/],
- sourCream:[/\b(?:kisela )?pavlaka\b/,/slatk|za kuvanj|za kolac|sprej|uht|biljn|veget|sos|namaz|kreme|soja|kokos|dezert|tort|slag|sladoled/],
+ sourCream:[/\b(?:kisela )?pavlaka\b/,/slatk|za kuvanj|za kolac|sprej|uht|biljn|veget|sos|namaz|kreme|soja|kokos|dezert\w*|tort|slag|sladoled/],
  cucumber:[/\bkrastav\w*\b/,/kis\w*|sirc|mariniran|konz|sos|salat|sok|kutij|korn/],
  butter:[/\bmaslac\b|\bputer\b/,/namaz|biljn|margarin|kakao|kreme|kolac|sprej|kroasan|keks|bombon|cokolad|slan/]
 };
-const forbidden=/\b(?:hrana|mack|ps[aei]|dog|cat|sapun|sampon|krema|kupka|posuda|solja|igracka|zacinska|seme)\b/;
+const forbidden=/\b(?:hrana|mack|ps[aei]|dog|cat|sapun|sampon|krema|kupka|posuda|solja|igracka|zacinska|seme|keks|kekse|smoothie|smuti|kakao|kikirik\w*|kiselis|so tasty|boom box|namaz|tortilj\w*|konzerv|mesano|smesa|dezert\w*|bombon|kolac|pauc|krem|sladoled|sok|napitak|pudin|gotov|sos)\b/;
 export function classify(offer){
  const n=normalize(offer.name);
  if(forbidden.test(n)||/\b(?:cca|ca|rinfuz|rinfuza|dzak)\b/.test(n))return null;
