@@ -10,6 +10,9 @@ import { OWNER_ID,assertBot,positive,safe,money,bulbQuery,unitPrice,measurementI
 import { renderImage,IMAGE_VERSION,imageHash } from './image-renderer.js';
 import { cartItems,addList,addOffer,compareBasket,basketParts,expandPendingList,resetProduct,saveBasketFilters,basketDemand,basketQuery } from './basket.js';
 const button=(text,data)=>({text,callback_data:data});
+// Telegram Web App button: opens the static meal planner (miniapp/) inside Telegram.
+export const MEAL_PLANNER_URL='https://angryvirus.github.io/serbia-deals-bot/';
+const webAppButton=(text,url)=>({text,web_app:{url}});
 const BACK=[[button('🏠 Меню','home')]];
 async function deleteSnapshot(bot){
  const user=await bot.store.user(bot.uid),basket=await cartItems(bot.store,bot.uid),watches=await bot.store.watches(bot.uid);
@@ -58,7 +61,7 @@ export class Bot{
   this.user={...this.user,panel:message.message_id,photo:isPhoto};this.freshPanel=false;
  }
  async names(offers){return this.translationRequested?productNames(this.store,this.fetch,offers):new Map(offers.map(o=>[o.name,o.name]));}
- async home(){const rows=[[button('🔎 Найти товар','search'),button('🛒 Моя корзина','basket')],[button('🔔 Уведомления','notifications'),button('❓ Помощь','help')]];if((this.uid===OWNER_ID?'owner':await roleOf(this.store,this.uid))!=='user')rows.push([button('⚙️ Админка','admin')]);return this.panel('<b>Где дешевле? Сербия</b>\n\nСравните цены перед покупкой.\n\n<b>Найти товар:</b> один продукт или вещь\n<b>Моя корзина:</b> весь список покупок',rows,true,'home');}
+ async home(){const rows=[[button('🔎 Найти товар','search'),button('🛒 Моя корзина','basket')],[button('🔔 Уведомления','notifications'),button('❓ Помощь','help')],[webAppButton('🍽 План питания на неделю',MEAL_PLANNER_URL)]];if((this.uid===OWNER_ID?'owner':await roleOf(this.store,this.uid))!=='user')rows.push([button('⚙️ Админка','admin')]);return this.panel('<b>Где дешевле? Сербия</b>\n\nСравните цены перед покупкой.\n\n<b>Найти товар:</b> один продукт или вещь\n<b>Моя корзина:</b> весь список покупок',rows,true,'home');}
  async prompt(){await this.store.patch(this.uid,{pending:'search'});return this.panel('<b>Найти товар</b>\n\nНапишите название или штрихкод.\n\nНапример: огурцы, Red Bull 500 мл или лампочка E27.\n\nДля списка покупок откройте «Моя корзина».',BACK,true,'search-prompt');}
  async refine(draft,key=null,page=0){
   const facet=draft.facets.find(f=>f.key===key),rows=[];

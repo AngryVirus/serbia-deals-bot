@@ -145,7 +145,7 @@ def main():
             error=None
             for resource in candidates:
                 try:
-                    body=fetcher.read(resource['url'],set(source['hosts']))
+                    body=fetcher.read(resource['url'],set(source['hosts']),max_bytes=source.get('max_bytes'))
                     offers,stats=parse_prices(body,source)
                     break
                 except (OSError,ValueError,SourceUnavailable) as exc:error=exc

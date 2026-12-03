@@ -28,7 +28,7 @@ test('returning to basket cancels text entry so a later search is not added acci
 });
 
 test('novice basket entry has a direct return and never leaves pending input after returning',async()=>{
- const f=await fixture();await new Bot(f).handle(message(5,'/start'));assert.equal(buttons(f).length,4);
+ const f=await fixture();await new Bot(f).handle(message(5,'/start'));assert.equal(buttons(f).length,5);
  await new Bot(f).handle(callback(5,'basket'));await new Bot(f).handle(callback(5,'basketinput'));
  assert(buttons(f).some(b=>b.callback_data==='basket'));assert(buttons(f).some(b=>b.callback_data==='home'));
  await new Bot(f).handle(message(5,'огурцы, молоко × 2'));assert.equal((await cartItems(f.store,5)).length,2);

@@ -39,7 +39,7 @@ class Fetcher:
         self.deadline = deadline or time.monotonic()+1200
         self.robots = {}; self.last = {}
 
-    def read(self, url, hosts, *, metadata=False):
+    def read(self, url, hosts, *, metadata=False, max_bytes=None):
         safe_url(url, hosts)
         host = urlsplit(url).netloc
         if time.monotonic() >= self.deadline:
@@ -61,7 +61,7 @@ class Fetcher:
         rules = self.robots.get(host)
         if rules and not rules.can_fetch('SerbiaDealsBot', url):
             raise SourceUnavailable('robots_disallowed')
-        return self._get(url, hosts, self.max_bytes)
+        return self._get(url, hosts, max_bytes or self.max_bytes)
 
     def _get(self, url, hosts, limit):
         host = urlsplit(url).netloc

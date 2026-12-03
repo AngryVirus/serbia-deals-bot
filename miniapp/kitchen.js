@@ -1,0 +1,11 @@
+// Decorative illustrations use the same palette and viewBox as pantry products.
+export function kitchenArt(method){
+ const art={
+ fry:'<path d="m14 44 7 17h34l8-17Z" fill="#547a90"/><ellipse cx="38" cy="44" rx="25" ry="8" fill="#304b5b"/><ellipse cx="38" cy="43" rx="19" ry="5" fill="#dcb46e"/><path d="m61 43 13-16" stroke="#8b644b" stroke-width="7" stroke-linecap="round"/><path d="M27 30q-5-5 0-11m14 9q-5-5 0-11" fill="none" stroke="#91a9b1" stroke-width="3" stroke-linecap="round"/>',
+ bake:'<rect x="14" y="13" width="52" height="55" rx="7" fill="#63879b"/><rect x="19" y="28" width="42" height="34" rx="4" fill="#273e4a"/><rect x="24" y="37" width="32" height="19" rx="3" fill="#d6a96a"/><path d="M27 46h26" stroke="#eed6a7" stroke-width="3"/><g fill="#f6eee0"><circle cx="24" cy="21" r="3"/><circle cx="36" cy="21" r="3"/><circle cx="56" cy="21" r="3"/></g><path d="M26 32h28" stroke="#f6eee0" stroke-width="3"/>',
+ boil:'<path d="M17 37h46v22q0 8-8 8H25q-8 0-8-8Z" fill="#63879b"/><ellipse cx="40" cy="37" rx="23" ry="7" fill="#b4d2d4"/><path d="M18 43H8v10h10m44-10h10v10H62" stroke="#35566b" stroke-width="4" fill="none"/><g fill="#e8f2ec"><circle cx="31" cy="37" r="3"/><circle cx="47" cy="35" r="4"/></g><path d="M27 25q-5-5 0-12m13 12q-5-5 0-12m13 12q-5-5 0-12" stroke="#91a9b1" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ stew:'<path d="M15 40h50l-6 23q-1 5-8 5H29q-7 0-8-5Z" fill="#b47b55"/><path d="M14 39q3-19 26-19t26 19Z" fill="#dbb48a"/><path d="M13 40h54" stroke="#7f5e47" stroke-width="4" stroke-linecap="round"/><rect x="33" y="14" width="14" height="8" rx="4" fill="#7f5e47"/><path d="M16 47H7m57 0h9" stroke="#7f5e47" stroke-width="5" stroke-linecap="round"/>',
+ raw:'<path d="M12 39h56q-2 27-28 29Q14 66 12 39" fill="#63879b"/><ellipse cx="40" cy="39" rx="28" ry="9" fill="#e3e1c6"/><path d="M20 39q-12-24 10-21 10 2 9 22m4-2q-4-27 16-25 13 11-4 27" fill="#8fa66c"/><path d="m25 25 7 17m22-22-7 22" stroke="#d9e2ab" stroke-width="2"/><circle cx="39" cy="38" r="10" fill="#d87857"/><path d="m34 35 10 7m-9 1 8-10" stroke="#efb889" stroke-width="2"/>'
+ };
+ return `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#f2eee3"/>${art[method]||art.raw}</svg>`;
+}
