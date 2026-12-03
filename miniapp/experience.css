@@ -30,3 +30,11 @@ body[data-route=setup] #main{padding-bottom:var(--quiz-bottom)}body[data-route=r
 .quiz-store .store-wordmark{font-size:clamp(1.1rem,4.5vw,1.8rem);letter-spacing:-.03em;padding-right:18px}.quiz-store .store-status{font-size:.875rem;line-height:1.4}
 
 .kitchen-option .kitchen-art{display:block;width:64px;height:64px;margin-bottom:8px}.kitchen-option .kitchen-art svg{width:100%;height:100%;margin:0}.allergen-option .option-art{width:40px;height:40px;flex-shrink:0}
+
+/* Keep each photographic cell clipped to its own dish, including narrow cards. */
+.food-photo{display:block;width:100%;height:100%;overflow:hidden;background:#eadcca}
+.meal-art,.library-art,.replacement-art,.recipe-banner{overflow:hidden;background:#eadcca}
+.meal-art .food-photo{position:absolute;inset:0}
+.ready-preview .food-photo{height:110px;border-radius:18px}
+.recipe-banner .food-photo{width:100%;height:100%}
+.photo-note{font-size:.75rem;color:var(--muted);margin:8px 0 16px;line-height:1.4}

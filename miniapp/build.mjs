@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'dist');
 await fs.rm(out,{recursive:true,force:true});
 await fs.mkdir(path.join(out,'data'),{recursive:true});
-for(const file of ['index.html','cookbook.html','cookbook.js','style.css','experience.css','quiz.js','kitchen.js','stores.js','app.js','visuals.js','planner.js','pantry.js','recipes.js','more-recipes.js','icon.svg','manifest.webmanifest'])await fs.copyFile(path.join(root,file),path.join(out,file));
+for(const file of ['index.html','cookbook.html','cookbook.js','style.css','experience.css','quiz.js','kitchen.js','stores.js','app.js','visuals.js','food-photos.js','planner.js','pantry.js','recipes.js','more-recipes.js','icon.svg','manifest.webmanifest'])await fs.copyFile(path.join(root,file),path.join(out,file));
 await fs.copyFile(path.join(root,'data/catalog.json'),path.join(out,'data/catalog.json'));
 await fs.copyFile(path.join(root,'data/world-recipes.json'),path.join(out,'data/world-recipes.json'));
 await fs.cp(path.join(root,'assets'),path.join(out,'assets'),{recursive:true});
