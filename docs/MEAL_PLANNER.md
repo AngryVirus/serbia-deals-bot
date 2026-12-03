@@ -163,3 +163,13 @@ Mix Markt доступен как предпочтение, без подклю�
 в основную базу планировщика. Цены новых продуктов без сопоставленного прайса
 остаются неизвестными. Колбаса консервативно исключается при аллергии на
 молоко, сою, глютен или яйца из-за различий состава у производителей.
+
+## Публикация и вход из бота
+
+- Сборка: `npm ci --prefix miniapp && npm run build --prefix miniapp` создаёт `miniapp/dist/`.
+- Публикация: workflow `.github/workflows/pages.yml` выгружает `miniapp/dist` в GitHub Pages
+  при изменениях `miniapp/**` в `main`. Адрес: https://angryvirus.github.io/serbia-deals-bot/
+  (нужно один раз включить Pages с источником «GitHub Actions» в настройках репозитория).
+- Бот: в главном меню @SerbiaDealsBot есть кнопка «🍽 План питания на неделю»
+  (Telegram Web App, `MEAL_PLANNER_URL` в `serverless/tgcloud/lib/bot.js`).
+  Адрес в коде должен совпадать с адресом Pages; после изменения бот нужно передеплоить.

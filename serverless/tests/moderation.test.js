@@ -24,7 +24,7 @@ test('staff menus expose only permitted tools and ordinary forged callbacks cann
  const f=await fixture();await role(f,5);await role(f,6,'admin');
  await new Bot(f).handle(callback(5,'admin'));assert.deepEqual(keys(f),['admin:ban','home']);
  await new Bot(f).handle(callback(6,'admin'));assert(keys(f).includes('admin:list:team:0'));assert(!keys(f).some(k=>/stats|audit|sources/.test(k)));
- await new Bot(f).handle(callback(7,'admin:role:8:admin'));assert.equal(await roleOf(f.store,8),'user');assert.equal(keys(f).length,4);
+ await new Bot(f).handle(callback(7,'admin:role:8:admin'));assert.equal(await roleOf(f.store,8),'user');assert.equal(keys(f).length,5);
  await new Bot(f).handle(callback(5,'admin:stats'));assert(f.sent.at(-1).text.includes('недоступно'));
  await new Bot(f).handle(callback(5,'admin:unban:8'));assert(f.sent.at(-1).text.includes('Недостаточно'));
  const fake=callback(OWNER_ID,'admin');fake.callback_query.message.chat.id=7;const count=f.sent.length;await new Bot(f).handle(fake);assert.equal(f.sent.length,count);
@@ -109,5 +109,5 @@ test('simultaneous confirmations by different staff commit a single ban and audi
  await Promise.all([new Bot(f).handle(callback(OWNER_ID,tokens[0])),new Bot(f).handle(callback(6,tokens[1]))]);assert((await record(f.store,'ban',5)).active);assert.equal((await f.db.get("SELECT COUNT(*) n FROM sd_admin_records WHERE kind='audit' AND json_extract(payload,'$.kind')='ban'")).n,1);assert.equal(f.sent.filter(p=>p.chat_id===5&&p.text?.includes('Доступ к боту ограничен')).length,1);
 });
 test('deleted staff profile cannot prevent owner from revoking remaining role',async()=>{
- const f=await fixture();await role(f,5,'admin');await f.store.deleteUser(5);assert.equal(await rawRole(f.store,5),'admin');await change(f,5,'role',{next:'user'});assert.equal(await rawRole(f.store,5),'user');assert.equal((await deliverNotice(f.store,f.api,null,'role',5)).sent,0);await new Bot(f).handle(message(5,'/start'));assert.equal((await record(f.store,'role',5)).notice,'sent');assert.equal(keys(f).length,4);
+ const f=await fixture();await role(f,5,'admin');await f.store.deleteUser(5);assert.equal(await rawRole(f.store,5),'admin');await change(f,5,'role',{next:'user'});assert.equal(await rawRole(f.store,5),'user');assert.equal((await deliverNotice(f.store,f.api,null,'role',5)).sent,0);await new Bot(f).handle(message(5,'/start'));assert.equal((await record(f.store,'role',5)).notice,'sent');assert.equal(keys(f).length,5);
 });
