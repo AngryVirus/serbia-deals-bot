@@ -40,7 +40,7 @@ export function createPricer(catalog,p,today=day()){
  const stores=[...new Set(Object.values(byIngredient).flat().map(o=>o.storeKey))];
  const cache=new Map();
  function line(key,required,store=null){
-  const need=Math.max(0,required-(p.pantry[key]||0));
+  const have=(p.pantry[key]||0)>0,need=have?0:required;
   if(!need)return {key,required,need:0,cost:0,pantry:required,leftover:0,offer:null};
   const ck=[key,need,store].join('|');let picked=cache.get(ck);
   if(picked===undefined){
@@ -49,7 +49,7 @@ export function createPricer(catalog,p,today=day()){
     if(!picked||cost<picked.cost||(cost===picked.cost&&packs*o.amount<picked.packs*picked.offer.amount))picked={offer:o,packs,cost,leftover:packs*o.amount-need};
    }cache.set(ck,picked);
   }
-  return {key,required,need,pantry:Math.min(required,p.pantry[key]||0),...(picked||{cost:null,offer:null,packs:null,leftover:0})};
+  return {key,required,need,pantry:have?required:0,...(picked||{cost:null,offer:null,packs:null,leftover:0})};
  }
  function basket(totals,store=null){const lines=Object.entries(totals).map(([k,n])=>line(k,n,store));return {lines,total:lines.reduce((s,l)=>s+(l.cost||0),0),missing:lines.filter(l=>l.need&&l.cost===null).length,store};}
  return totals=>{
@@ -128,7 +128,7 @@ export function exclusionSuggestions(profile){
 export function pantryMatches(profile){
  const p=normalizeProfile(profile);
  return recipes.filter(r=>allowed(r,p)).map(r=>{
-  const needs=Object.entries(r.items).map(([key,n])=>({key,missing:Math.max(0,Math.ceil(n*portions(p))-(p.pantry[key]||0))}));
+  const needs=Object.entries(r.items).map(([key,n])=>({key,missing:p.pantry[key]>0?0:Math.ceil(n*portions(p))}));
   return {recipe:r,missing:needs.filter(n=>n.missing),matched:needs.filter(n=>p.pantry[n.key]>0).length};
  }).filter(x=>x.matched>0).sort((a,b)=>a.missing.length-b.missing.length||b.matched-a.matched||a.recipe.minutes-b.recipe.minutes);
 }

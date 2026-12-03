@@ -11,9 +11,11 @@ test('family portions buy the sum of rounded quantities shown in each recipe',()
  const plan=[{day:0,meal:'breakfast',recipe:'eggs-tomato'},{day:1,meal:'breakfast',recipe:'eggs-tomato'}];
  assert.equal(demands(plan,p).egg,8);
 });
-test('shopping aggregates quantities, subtracts pantry once and buys whole packs',()=>{
- const quote=createPricer(catalog,{...defaults,pantry:{rice:300}},today)({rice:1400});
- assert.equal(quote.lines[0].packs,2);assert.equal(quote.lines[0].leftover,900);assert.equal(quote.total,20000);
+test('shopping buys whole packs, and an item marked as at home is not bought',()=>{
+ const without=createPricer(catalog,{...defaults},today)({rice:1400});
+ assert.equal(without.lines[0].need,1400);assert(without.total>0);
+ const withPantry=createPricer(catalog,{...defaults,pantry:{rice:1}},today)({rice:1400});
+ assert.equal(withPantry.lines[0].need,0);assert.equal(withPantry.total,0);
 });
 test('unknown and expired prices are not zero-cost coverage or a budget success',()=>{
  const plan=[{day:0,meal:'breakfast',recipe:'oats-apple'}];
@@ -134,7 +136,7 @@ test('bread and ready-to-eat sausage produce sandwiches with quantity-aware pant
  const {pantryMatches}=await import('../planner.js');
  const p={...defaults,adults:1,children:0,pantry:{bread:100,sausage:70}};
  const matches=pantryMatches(p);assert.equal(matches[0].recipe.id,'sausage-sandwich');assert.deepEqual(matches[0].missing,[]);
- assert.ok(pantryMatches({...p,pantry:{bread:50,sausage:70}}).find(x=>x.recipe.id==='sausage-sandwich').missing.some(x=>x.key==='bread'&&x.missing===50));
+ assert.ok(pantryMatches({...p,pantry:{sausage:70}}).find(x=>x.recipe.id==='sausage-sandwich').missing.some(x=>x.key==='bread'));
  assert.ok(!pantryMatches({...p,excluded:['sausage']}).some(x=>x.recipe.items.sausage));
  assert.ok(!pantryMatches({...p,allergens:['soy']}).some(x=>x.recipe.items.sausage));
  assert.ok(!pantryMatches({...p,diet:'vegetarian'}).some(x=>x.recipe.items.sausage));

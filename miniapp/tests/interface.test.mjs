@@ -52,24 +52,10 @@ test('user can configure, generate, replace, inspect and check off shopping item
  input('#pantry-search','несуществующий');assert.equal(w.document.querySelector('#pantry-no-results').hidden,false);
  click('[data-clear-search]');assert.equal(w.document.querySelectorAll('.pantry-tile:not([hidden])').length,Object.keys(ingredients).length);
  click('[data-category="grains"]');assert.equal(w.document.querySelectorAll('.pantry-tile').length,8);
- click('[data-pantry-open="rice"]');
- click('[data-pantry-mode="packs"]');input('#pantry-packs','2');input('#pantry-amount','500');
- assert.match(w.document.querySelector('#pantry-total').textContent,/1.000 г/);
- w.document.querySelector('#pantry-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
- assert.match(w.document.querySelector('[data-pantry-open="rice"]').textContent,/2 уп. × 500 г/);
- click('[data-pantry-open="rice"]');assert.equal(w.document.querySelector('#pantry-packs').value,'2');
- click('[data-pantry-mode="amount"]');assert.equal(w.document.querySelector('#pantry-amount').value,'1000');
- const unit=w.document.querySelector('#pantry-unit');unit.value='кг';unit.dispatchEvent(new w.Event('change',{bubbles:true}));
- assert.equal(w.document.querySelector('#pantry-amount').value,'1');
- input('#pantry-amount','-2');
- w.document.querySelector('#pantry-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
- assert(w.document.querySelector('#pantry-error').textContent.length>0);
- click('[data-pantry-cancel]');
- assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.rice,1000);
- click('[data-category="fruit"]');click('[data-pantry-open="apple"]');
- input('#pantry-amount','250');w.document.querySelector('#pantry-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
- click('[data-pantry-open="apple"]');click('[data-pantry-remove]');
- assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.apple,undefined);
+ click('[data-pantry-open="rice"]');assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.rice,1);
+assert.match(w.document.querySelector('[data-pantry-open="rice"]').textContent,/Есть дома/);
+click('[data-category="fruit"]');click('[data-pantry-open="apple"]');assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.apple,1);
+click('[data-pantry-open="apple"]');assert.equal(JSON.parse(w.localStorage.getItem('dobar-plan-v1')).profile.pantry.apple,undefined);
  click('[data-category="all"]');
  click('[data-action="generate"]');await settle();
  assert.equal(w.document.querySelector('#main').hasAttribute('aria-busy'),false);
@@ -85,7 +71,7 @@ test('user can configure, generate, replace, inspect and check off shopping item
  assert.equal(w.document.querySelectorAll('a[href*="t.me"]').length,0,'shopping stays in the app');
  assert(w.document.querySelector('[lang="sr-Latn"]'));
  click('[data-check]');assert.equal(w.document.querySelectorAll('.shopping-row.done').length,1);
- const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1000);assert.equal(saved.plan.length,21);assert(!saved.profile.methods.includes('bake'));assert(saved.plan.every(s=>!['chicken-potato','potato-cheese','baked-oats'].includes(s.recipe)));assert.equal(saved.checked.length,1);assert.equal(saved.favorites.length,1);assert.equal(saved.setupStep,7);assert.equal(saved.quizVersion,2);
+ const saved=JSON.parse(w.localStorage.getItem('dobar-plan-v1'));assert.equal(saved.profile.budget,5000);assert.equal(saved.profile.pantry.rice,1);assert.equal(saved.plan.length,21);assert(!saved.profile.methods.includes('bake'));assert(saved.plan.every(s=>!['chicken-potato','potato-cheese','baked-oats'].includes(s.recipe)));assert.equal(saved.checked.length,1);assert.equal(saved.favorites.length,1);assert.equal(saved.setupStep,7);assert.equal(saved.quizVersion,2);
  click('#about');assert.match(w.document.querySelector('#dialog-content').textContent,/снимок/);
  click('[data-action="delete"]');click('[data-action="confirm-delete"]');await settle();assert.equal(w.localStorage.getItem('dobar-plan-v1'),null);
  // Explicit skip works with no pantry entries.
