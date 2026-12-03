@@ -1,6 +1,12 @@
 import {moreRecipes} from './more-recipes.js';
 // Recipe amounts are raw ingredients per adult serving, in grams/ml/pieces.
 export const ingredients = {
+ flour:{name:'Пшеничная мука',sr:'Brašno',unit:'г',group:'Крупы и хлеб',allergens:['gluten']},
+ buckwheat:{name:'Гречневая крупа',sr:'Heljda',unit:'г',group:'Крупы и хлеб'},
+ beans:{name:'Фасоль сухая',sr:'Pasulj',unit:'г',group:'Крупы и хлеб'},
+ zucchini:{name:'Кабачок',sr:'Tikvice',unit:'г',group:'Овощи и фрукты'},
+ spinach:{name:'Шпинат',sr:'Spanać',unit:'г',group:'Овощи и фрукты'},
+ sourCream:{name:'Сметана',sr:'Kisela pavlaka',unit:'г',group:'Мясо, яйца и молочное',vegetarian:true,allergens:['milk']},
  sausage:{name:'Колбаса готовая к употреблению',sr:'Salama',unit:'г',group:'Мясо, яйца и молочное',animal:true,allergens:['milk','soy','gluten','egg'],labelCheck:true},
  cucumber:{name:'Огурец',sr:'Krastavac',unit:'г',group:'Овощи и фрукты'},
  butter:{name:'Сливочное масло',sr:'Puter',unit:'г',group:'Мясо, яйца и молочное',vegetarian:true,allergens:['milk']},

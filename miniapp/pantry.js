@@ -1,15 +1,15 @@
 import {ingredients} from './recipes.js';
 
 export const pantryCategories = [
-  {id:'grains',name:'Крупы и хлеб',keys:['oats','rice','pasta','bread','lentils']},
-  {id:'vegetables',name:'Овощи и грибы',keys:['potato','carrot','onion','tomato','pepper','cabbage','mushroom','cucumber']},
+  {id:'grains',name:'Крупы и хлеб',keys:['oats','rice','pasta','bread','lentils','flour','buckwheat','beans']},
+  {id:'vegetables',name:'Овощи и грибы',keys:['potato','carrot','onion','tomato','pepper','cabbage','mushroom','cucumber','zucchini','spinach']},
   {id:'fruit',name:'Фрукты',keys:['apple','banana']},
-  {id:'dairy',name:'Молочные продукты',keys:['milk','yogurt','cheese','butter']},
+  {id:'dairy',name:'Молочные продукты',keys:['milk','yogurt','cheese','butter','sourCream']},
   {id:'protein',name:'Мясо и яйца',keys:['chicken','egg','sausage']},
   {id:'basics',name:'Для готовки',keys:['oil','salt']},
 ];
 
-const aliases={sausage:'колбаса колбаска салями salama kobasica',cucumber:'огурцы огурчик krastavci',butter:'масло сливочное maslac puter',oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб pečurke gljive',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
+const aliases={flour:'мука пшеничная brasno psenicno',buckwheat:'гречка гречневая heljda',beans:'фасоль пасуљ pasulj',zucchini:'кабачок кабачки tikvice tikvica',spinach:'шпинат spanac',sourCream:'сметана kisela pavlaka pavlaka',sausage:'колбаса колбаска салями salama kobasica',cucumber:'огурцы огурчик krastavci',butter:'масло сливочное maslac puter',oats:'овсянка хлопья овес',rice:'рисовая крупа',pasta:'паста макарошки',bread:'батон булка',lentils:'чечевичный',potato:'картошка',carrot:'морковка',onion:'лук',tomato:'томат томаты',pepper:'болгарский паприка',cabbage:'капустка',apple:'яблоко',banana:'банан',mushroom:'грибы гриб pečurke gljive',chicken:'курица курятина грудка',egg:'яйцо',milk:'молочка',yogurt:'йогурт',cheese:'сыр фета брынза',oil:'масло',salt:'соль'};
 const serbianCyr=Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c,i)=>[c,['a','b','v','g','d','dj','e','z','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','c','u','f','h','c','c','dz','s'][i]]));
 const searchNorm=text=>String(text).toLowerCase().replace(/ё/g,'е').replace(/đ/g,'dj').normalize('NFD').replace(/\p{M}/gu,'').trim();
 const translit=text=>searchNorm(text).replace(/[абвгдђежзијклљмнњопрстћуфхцчџш]/g,c=>serbianCyr[c]);

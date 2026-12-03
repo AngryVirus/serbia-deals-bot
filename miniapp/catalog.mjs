@@ -24,7 +24,15 @@ const rules={
  yogurt:[/\bjogurt\b/,/voc|jagod|cokol|sumsk|soja|napitak|ayran|duo|dez|visnj|breskv|malin/],
  cheese:[/\b(?:beli sir|sir beli|feta|sir feta)\b/,/biljn|namaz/],
  oil:[/\bsuncokretovo ulje\b/,/mesavin/],
- salt:[/^(?:(?:morska|kuhinjska|jodirana|sitna|krupna|himalajska|tuzlanska) )*(?:so|soli)\b/,/kupk|masin|sud|zacin|mesav|solja|dezodor/]
+ salt:[/^(?:(?:morska|kuhinjska|jodirana|sitna|krupna|himalajska|tuzlanska) )*(?:so|soli)\b/,/kupk|masin|sud|zacin|mesav|solja|dezodor/],
+ flour:[/\bbrasno\b/,/kukuruz|heljd|ovsen|raz|integral|grah|\bint\b|pizz|kolac|keks|mesav|smes|palent|pecivo|pekar|tost|soj|badem|kokos|pirin|kvas|prah za|bio|sprem|puding|krem/],
+ buckwheat:[/\bheljda\b/,/brasn|pahulj|kolac|keks|napitak|mesav|smes|instant|kasa za|kas/],
+ beans:[/\bpasulj\b/,/konz|kuvan|bonduelle|tegla|gotov|salat|supa|sos|pastet|pelat|\dx\d|\bx\d|kom\b|pasta|zacin|smrzn/],
+ zucchini:[/\btikvic\w*\b/,/tikves|vino|sok|kis|konz|sus|mesav|smrzn|zamrz|kuvan|pire|sos|mini|grilov|pohovan|cvet|secen|rezan/],
+ spinach:[/\bspanac\b/,/briket|smrzn|zamrz|kuvan|pire|sos|pelat|supa|kremast|pita|tost|baby/],
+ sourCream:[/\b(?:kisela )?pavlaka\b/,/slatk|za kuvanj|za kolac|sprej|uht|biljn|veget|sos|namaz|kreme|soja|kokos|dezert|tort|slag|sladoled/],
+ cucumber:[/\bkrastav\w*\b/,/kis\w*|sirc|mariniran|konz|sos|salat|sok|kutij|korn/],
+ butter:[/\bmaslac\b|\bputer\b/,/namaz|biljn|margarin|kakao|kreme|kolac|sprej|kroasan|keks|bombon|cokolad|slan/]
 };
 const forbidden=/\b(?:hrana|mack|ps[aei]|dog|cat|sapun|sampon|krema|kupka|posuda|solja|igracka|zacinska|seme)\b/;
 export function classify(offer){
