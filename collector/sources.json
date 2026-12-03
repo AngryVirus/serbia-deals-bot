@@ -186,6 +186,7 @@
     "id": "68f61c62dc53a8c8410427f1",
     "alias": "idea",
     "name": "IDEA / Roda / Mercator",
+    "max_bytes": 100663296,
     "hosts": [
       "data.gov.rs",
       "ideacenovnici.blob.core.windows.net"
