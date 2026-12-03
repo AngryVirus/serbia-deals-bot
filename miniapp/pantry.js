@@ -48,6 +48,10 @@ export function pantryLabel(key,total,stored) {
 // Small, consistent vector product illustrations; decorative beside product names.
 export function productArt(key) {
   const shapes={
+    nuts:'<path d="M18 26q-15 12 2 28 6 22 23 11 18-7 9-24 1-25-19-23Z" fill="#b88b59"/><path d="M27 24q-12 7-4 19-6 13 8 18m7-38q12 8 5 18 10 12-2 19M31 20l4 44" stroke="#7f5b3a" stroke-width="3" fill="none"/><ellipse cx="59" cy="49" rx="12" ry="19" transform="rotate(22 59 49)" fill="#dfba7c"/><path d="m55 62 9-25" stroke="#b48b50" stroke-width="2"/>',
+    fish:'<path d="m18 40-11-14v28Z" fill="#7199aa"/><path d="M16 40Q40 8 71 40 40 72 16 40" fill="#9ab6be"/><path d="M49 25q-9 15 0 30M33 21l8-9 10 10m-18 37 8 9 10-10" fill="#62869b"/><circle cx="60" cy="36" r="3" fill="#233f52"/><path d="m25 37 8 6m1-13 8 6m-7 11 8 5" stroke="#d6e3dd" stroke-width="2"/>',
+    soy:'<path d="M14 58Q15 20 64 15 72 51 27 65Z" fill="#729057"/><path d="M20 56Q28 29 62 23" stroke="#c5d7a1" stroke-width="3" fill="none"/><g fill="#d5ddb0" stroke="#a9ba7b" stroke-width="1.5"><ellipse cx="29" cy="49" rx="9" ry="10"/><ellipse cx="44" cy="37" rx="9" ry="10"/><ellipse cx="58" cy="27" rx="8" ry="9"/></g>',
+
  sausage:'<rect x="16" y="26" width="47" height="27" rx="13" fill="#ad6358"/><ellipse cx="59" cy="40" rx="12" ry="14" fill="#dc9b8b"/><g fill="#f7d9bd"><circle cx="57" cy="34" r="3"/><circle cx="63" cy="42" r="3"/><circle cx="54" cy="46" r="2"/></g>',
  cucumber:'<ellipse cx="40" cy="41" rx="28" ry="14" transform="rotate(-30 40 41)" fill="#63864e"/><path d="m20 50 37-22m-32 27 36-21" stroke="#a6bd77" stroke-width="3"/>',
  butter:'<path d="m16 42 20-19 29 12-8 24-35-4Z" fill="#e5c477"/><path d="m16 42 20-19 29 12-25 17Z" fill="#f9e3a3"/>',
